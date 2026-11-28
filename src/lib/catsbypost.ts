@@ -30,8 +30,6 @@ export interface Stop {
   chapters: string;
   puzzles: number;
   copy: string;
-  /** Three of its puzzles, by the names the game gives them. */
-  names: [string, string, string];
   image: { src: string; width: number; height: number; alt: string };
 }
 
@@ -39,37 +37,31 @@ export const STOPS: Stop[] = [
   {
     name: 'The Sorting Office', sky: '--sunset', dark: false, chapters: 'Chapters 1 and 2', puzzles: 15,
     copy: 'Where everyone starts. Plain turntables first, then coloured coats, and a sleeping dog or two in the way.',
-    names: ['First post', 'Let sleeping dogs lie', 'Loop the loop'],
     image: { src: `${ASSETS}/rooms/office.webp`, width: 2000, height: 1500, alt: 'The Sorting Office floor part-way through a puzzle: a ginger cat in a box at the hatch, plain, blue and ginger turntables laid out, and a blue and a ginger basket waiting' },
   },
   {
     name: 'The Town Depot', sky: '--rose', dark: false, chapters: 'Chapters 3 and 4', puzzles: 25,
     copy: 'Vans to load, and a whole town of front doors. Gates switch behind each cat, so the order of the queue starts to matter.',
-    names: ['Mind the order', 'A door of their own', 'Every door in town'],
     image: { src: `${ASSETS}/rooms/depot.webp`, width: 960, height: 600, alt: 'The Town Depot under a rose sunset: an open brick depot with a red van at the door and the puzzle floor in the middle of the yard' },
   },
   {
     name: 'The Night Mail', sky: '--dusk', dark: true, chapters: 'Chapter 5', puzzles: 15,
     copy: 'A sorting carriage on the viaduct at dusk. Railway points send one bag up the line and the next one down.',
-    names: ['Up line, down line', 'Do not wake the sleeper', 'The night mail'],
     image: { src: `${ASSETS}/rooms/night-mail.webp`, width: 960, height: 600, alt: 'The Night Mail crossing a brick viaduct at dusk, a green engine ahead and a sorting carriage cut open to show cats on the board inside' },
   },
   {
     name: 'The Great Postal Vault', sky: '--day', dark: false, chapters: 'Chapter 6', puzzles: 15,
     copy: 'A glass roof, a gold clock and tunnels under the floor. A cat goes in one end and comes out the other, still facing the same way.',
-    names: ['Same heading, new place', 'Passing in the pipes', 'The great sorting hall'],
     image: { src: `${ASSETS}/rooms/vault.webp`, width: 2000, height: 1500, alt: 'The Great Postal Vault: a glass-roofed hall with a central staircase, a gold clock and a pale stone puzzle floor, set in a formal square' },
   },
   {
     name: 'Morning Dispatch', sky: '--dawn', dark: false, chapters: 'Chapter 7', puzzles: 15,
     copy: 'The parcel room first thing, with the van waiting. Big cats in big boxes take their time, and the little ones overtake.',
-    names: ['A parcel takes its time', 'Just in time for a nap', 'The big cat parade'],
     image: { src: `${ASSETS}/rooms/dispatch.webp`, width: 2000, height: 1500, alt: 'Morning Dispatch in early light: a parcel room with shelves of boxes, the blue puzzle floor and a red delivery van waiting at the door' },
   },
   {
     name: 'Christmas Post', sky: '--snow', dark: true, chapters: 'Chapter 8', puzzles: 15,
     copy: 'Snow outside and everything at once inside. It finishes with thirty-two cats and the last post of the year.',
-    names: ['Before the rush', 'One warm doorstep', 'The last post'],
     image: { src: `${ASSETS}/rooms/christmas.webp`, width: 960, height: 600, alt: 'Christmas Post: the sorting room in deep snow at blue hour, a decorated tree beside the board and lit shopfronts behind' },
   },
 ];

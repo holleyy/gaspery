@@ -197,8 +197,6 @@ main { --sky: var(--sunset); transition: --sky .7s var(--ease); }
 .stop__copy { display: grid; gap: 14px; }
 .stop__where { font-weight: 600; font-size: 1rem; }
 .stop__copy > p:not(.stop__where) { max-width: 40ch; }
-.names { margin-top: 8px; padding-top: 16px; border-top: 2px solid currentColor; display: grid; gap: 2px; font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.12rem; line-height: 1.4; }
-.names::before { content: "Three of its puzzles"; font-family: var(--body); font-style: normal; font-weight: 600; font-size: .95rem; margin-bottom: 4px; }
 
 /* ---------- Night: other ways to play ---------- */
 /* Night falls over a long, empty stretch of sky; nothing is set on the blend. */
