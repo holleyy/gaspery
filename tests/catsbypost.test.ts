@@ -49,11 +49,18 @@ test('the round is the game\'s: six places, eight chapters, a hundred puzzles', 
   for (const stop of STOPS) {
     // Each place's sky is a colour the stylesheet declares; the page sets it by name.
     assert.match(css, new RegExp(`${stop.sky}: #[0-9a-f]{6};`), `${stop.sky} is not declared in catsbypost.css`);
-    assert.equal(stop.names.length, 3);
     assert.ok(stop.image.alt.length > 20);
   }
   assert.equal(ROTA.length, 3);
   assert.equal(STAFF.length, 8);
+});
+
+test('a place is its picture, its name and one sentence: no list of puzzle names', () => {
+  for (const stop of STOPS) assert.ok(!('names' in stop), `${stop.name} lists puzzle names again`);
+  assert.doesNotMatch(page, /class="names"|stop\.names/);
+  assert.doesNotMatch(css, /\.names\b|Three of its puzzles/);
+  // The copy of a stop is the line of facts, the name and the sentence, in that order.
+  assert.match(page, /<p class="stop__where">[^\n]*<\/p>\s*<h3 class="d d2">\{stop\.name\}<\/h3>\s*<p>\{stop\.copy\}<\/p>\s*<\/div>/);
 });
 
 test('every picture, film and script the page names is in public', () => {
