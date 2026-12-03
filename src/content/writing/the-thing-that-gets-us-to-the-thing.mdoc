@@ -13,35 +13,33 @@ template: standard
 ---
 *What a small language model, and Halt and Catch Fire, taught me about choosing a constraint*
 
-In the second episode of Halt and Catch Fire, AMC’s drama about the early PC business, Cameron Howe is put in a clean room. Her job is to write the code that lets a small Texas company’s computer behave like IBM’s, and the rule is that she must never see IBM’s version. When Joe tries to get her to read the copied code to save time, she refuses. The clean room is the only reason the work will be theirs, and I've always found it an interesting constraint.
+In episode two of Halt and Catch Fire, Cameron get's given an important task. It's to essentially get their companies computer to behave exactly like IBMs, without ever seeing the IBM code. It's a rough ask, and an interesting constraint.
 
-I think about that alot, but especially recently as I've been building with self imposed constaints of my own. I’ve been building GRØD, a meeting notes app for the Mac. The usual way to build one is to send the recording to a large AI model in the cloud, which reads the whole hour and writes the notes. The thing is, I'm not really into the idea of my meeting notes relying on a cloud subscription, especially one of the big AI labs whose pricing may change in the future. Also, I like a challenge.
+It's a part of the show that I think about alot, but especially at a time when I've been building out my own side project - a meeting notes app. The quickest route to doing this is sending your meeting notes to an LLM in the cloud (say Claude, Gemini, etc), which reads the meeting and writes the notes. The thing is, I'm not really into the idea of my meeting notes relying on a cloud subscription, especially one of the big AI labs whose pricing may change in the future. Also, I like a challenge.
 
-That meant using the small language model Apple builds into macOS. Small here means about three billion parameters, a rough measure of a model’s size; the models behind the cloud tools are many times bigger. A language model reads text in chunks called tokens and can only hold so many at once. An hour of conversation is about 20,000 tokens. Apple’s model holds about 8,000, and that has to include my instructions and its reply, so it reads a meeting a slice at a time.
+The method I ended up choosing was using the small language model Apple builds into macOS. Small here means about three billion parameters, a rough measure of a model’s size; the models behind the cloud tools are many times bigger. They read chunks of the meeting at the time, essentially tokens. An hour of conversation is around 20,000 tokens. The model Apple ships can only see 8000, and this includes instructions and its reply, so it reads a meeting a slice at a time.
 
 ## **Constraints bring… constraints**
 
 The app only runs on the newest Macs, so plenty of people can’t use it.
 
-It had upsides, too. Nothing *needs* downloading when you install it. With no server there’s no server bill, so I can charge once instead of asking for a subscription. And, as with Cameron’s, the constraint is what makes the main promise hold: the app had no reason to send your meeting anywhere, so the privacy promise is easy to check.
+This is sort of hiding the ball, though. The upsides were significant. I didn't need to ask people to download anything else after installing. I wasn't running a server - so no server bills. It meant I could realisrtically charge once, rather than needing to justify a subscription. These things made my privacy claim easy to assess.
 
 ## **Wishing it were bigger**
 
-What I began with is, with hindsight, a rookie error: I asked the small model to do what a big one would. I gave it long stretches of the meeting, along with the lines I’d typed during the call, and asked it to write the notes and say where each of my lines belonged.
+What I began with is, with hindsight, a rookie error: I gave the same request I would to a cloud model - here's the full meeting, here's notes I added, go read it - forgetting that it couldn't handle that many tokens.
 
-It copied. On a test meeting with 22 facts planted in it, 96% of its longer phrases came straight from the transcript. It made up line numbers, listing twenty lines for a note that had two. When one of my lines named a topic, it wrote about that topic alone and dropped more than half the facts. I won't pretend that evals are fun, and maybe I'll write about that lab setup another time - but they are useful.
+Failure was the obvious result. When I created a test meeting transcript with 22 facts planted, 96% of its longer phrases came straight from the transcript. It hallucinated line numbers, going so far as it ended up listing twenty lines for a note that had two. When one of my lines named a topic, it wrote about that topic alone and dropped more than half the facts. I won't pretend that evals are fun, and maybe I'll write about that lab setup another time - but they are useful.
 
 ## **Changing the job**
 
-Joe has a line in the first episode, quoting back an article Gordon once wrote: “Computers aren’t the thing. They’re the thing that gets us to the thing.” This is a line I think about almost daily. It's my Roman Empire. The model wasn’t the thing either. It's a trap people can get themselves into quite quickly when working in and around Artificial Intelligence. The notes were. Once I saw that, I stopped asking “how do I make it do this?” and started asking “how might I design around what it’s good at?”
+Joe has a line in the first episode, quoting back an article Gordon once wrote: “Computers aren’t the thing. They’re the thing that gets us to the thing.” This is a line I think about almost daily. It's my Roman Empire. The model wasn’t the thing either. It's a trap people can get themselves into quite quickly when working in and around LLMs. The notes were the thing. Once I saw that, I stopped asking “how do I make it do this?” and started asking “how might I design around what it’s good at?”
 
-What the chosen model was good at is a short stretch of speech. Given about ten minutes of a meeting, it writes clear points in its own words and gets the causes, owners and dates right. Trying to give the same model much more speech, it starts to mix things up.
+Apple's model was built to run locally, so it's strength was short stretches of speech. If you give it 10 mins of speech, it writes clear points in its own words and gets the causes, owners and dates right. Any more than this and it falls over.
 
-So now the model does one job. It writes each ten-minute slice as plain sentences, one point per sentence, under a short heading. Everything else moved to ordinary code, the kind that does the same thing every time. The code turns sentences into bullets, gathers sections about the same client/topic, joins the slices in order, and puts each line you typed beside the topic it belongs to. The model no longer was being asked to do those tasks.
+Remembering this, I gave it one job. It writes each ten-minute slice as plain sentences, one point per sentence, under a short heading. Everything else was moved to deterministic code, the kind that does the same thing every time. Turning sentences into bullets, gathering sections about the same client/topic, reassembling the meeting in order, and puts each line you typed beside the topic it belongs to. The model no longer was being asked to do those tasks - as when I had, it choked.
 
-Smaller failures shaped the split as well. Asked for bullet points directly, the model fell into loops; asked for sentences, it choked.
-
-On the same test meeting, copying fell from 96% to 2%, and once the grouping code was in place the notes kept all 22 facts. The smaller slices didn’t make it slower either, because the time spent goes on writing the notes, and the notes came out about the same length.
+On the same test meeting, once the grouping code was in place, the notes kept all 22 facts. The smaller slices didn’t make it slower either, because the time spent goes on writing the notes, and the notes came out about the same length.
 
 ## **More mistakes, same lessons**
 
@@ -52,13 +50,9 @@ Changing the wording of my instructions didn’t work. Without “she said”, t
 Then I tried five ways to have it organise the whole meeting:
 
 - Write an outline, then fill it in. It filled every heading from every slice, inventing points to do it.
-
 - List every fact, then group them. Every fact landed in one group.
-
 - Number every point and sort the points into themes. It sorted by whoever started the sentence.
-
 - Rewrite the whole draft in one pass. It got stuck repeating itself until it ran out of room.
-
 - Gather the headings into themes. Twelve of twenty-one sections went into one bucket.
 
 A big model might have managed any of them. The small one needed the same answer as the week before: keep it on its slices and do the rest in code. The app now rewrites a “she said” opening itself, and only when it can be sure who is meant.
@@ -71,11 +65,11 @@ A small model still slips, though: a number misheard, a point filed under the ne
 
 ## **Bringing it back to work**
 
-Most of us don’t get to choose our constraints. They come with the job: the core system nobody can change before next spring, the approval board that meets once a month. We tend to treat them as the gap between where we are and where the Silicon Valley playbook says we should be, and then we spend our energy wishing, or building workarounds that make the old thing pretend to be new.
+Most of us don’t get to choose our constraints in our day to day. They tend to come with the job: the backend system nobody can change before next spring, the SteerCo that meets once a month. We tend to treat them as the gap between where we are and where the Silicon Valley playbook says we should be, and then we spend our energy wishing, or building workarounds that make the old thing pretend to be new.
 
-Or we cut. At the end of Halt and Catch Fire’s first season, at the trade show where their computer is due to launch, Gordon pulls Cameron’s operating system out of it. The machine gets faster and easier to sell. Joe backs him, Cameron walks out, and the season ends on Apple’s 1984 Macintosh advert: the bold version, built by someone else. Cutting the ambition until things fit is the usual answer to a constraint.
+So there's an inflection point. Do you cut? At the end of Halt and Catch Fire’s first season, at the trade show where their computer is due to launch, Gordon pulls Cameron’s operating system out of it. The machine gets faster and easier to sell. Joe backs him, Cameron walks out, and the season ends on Apple’s 1984 Macintosh advert: the bold version, built by someone else. They lost. Cutting the ambition until things fit is the usual answer to a constraint.
 
-Changing the job is the other answer. A constraint has a grain, like wood. It’s strong in one direction and splits easily in another. So which is which? Give it the jobs it does well, and moving the rest of the job somewhere else.
+You could just… change the job your product (or system) is doing. Constraints are usually strong in one direction and split easily in another. So which is which? Give your product the jobs it does well, and moving the rest of the job somewhere else. You might just find a faster path to getting something your customers actually want.
 
 A slow core system is often very good at being the one true record, so let it be that and build the fast-moving parts around it. A monthly board is good at big, considered decisions, so stop sending it small ones.
 
