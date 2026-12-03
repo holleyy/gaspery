@@ -35,27 +35,27 @@ Failure was the obvious result. When I created a test meeting transcript with 22
 
 Joe has a line in the first episode, quoting back an article Gordon once wrote: “Computers aren’t the thing. They’re the thing that gets us to the thing.” This is a line I think about almost daily. It's my Roman Empire. The model wasn’t the thing either. It's a trap people can get themselves into quite quickly when working in and around LLMs. The notes were the thing. Once I saw that, I stopped asking “how do I make it do this?” and started asking “how might I design around what it’s good at?”
 
-Apple's model was built to run locally, so it's strength was short stretches of speech. If you give it 10 mins of speech, it writes clear points in its own words and gets the causes, owners and dates right. Any more than this and it falls over.
+Apple's model was built to run locally, so it's strength was short stretches of speech. If you give it 10 mins of speech, it writes clear points in its own words and gets the causes, owners and dates mostly right. Any more than this and it falls over.
 
-Remembering this, I gave it one job. It writes each ten-minute slice as plain sentences, one point per sentence, under a short heading. Everything else was moved to deterministic code, the kind that does the same thing every time. Turning sentences into bullets, gathering sections about the same client/topic, reassembling the meeting in order, and puts each line you typed beside the topic it belongs to. The model no longer was being asked to do those tasks - as when I had, it choked.
+Remembering this, I gave it one job. It writes each ten-minute slice as plain sentences containing only a single point, under a short heading. The remainder of the work was moved to deterministic code, the kind that demonstrably does the same thing every time. Turning sentences into bullets, gathering sections about the same client/topic, reassembling the meeting in order, and puts each line you typed beside the topic it belongs to. The model no longer was being asked to do those tasks - as when I had, it choked.
 
-On the same test meeting, once the grouping code was in place, the notes kept all 22 facts. The smaller slices didn’t make it slower either, because the time spent goes on writing the notes, and the notes came out about the same length.
+Running the same tests again with deterministic code in place, the notes retained all 22 planted facts. This was achieved without a performance hit, because the time spent goes on writing the notes, and the notes came out about the same length.
 
 ## **More mistakes, same lessons**
 
-A week later I made the same mistake in a new form. The notes were accurate now, but they read like a court record, with every point opening on who said it: “You said…”, “She noted…”, “He suggested…”. The notes I wanted read like an *account* of the meeting, topic by topic, and I spent a day trying to get the model to write that way.
+I still was making these mistakes a week later. Note accuracy was way up, but bulletpoints were beginning with: “You said…”, “She noted…”, “He suggested…”. This just read like a court record, and I was after an account of the meeting.
 
-Changing the wording of my instructions didn’t work. Without “she said”, the model copied the transcript word for word, or turned everything passive (“a decision was made”), or credited one person’s story to someone else. The attribution I’d been trying to remove was how a small model kept track of who was who.
+Changing the instructions passed to the model wasn't enough. Dropping phrases like “she said”, it either copied the transcript word for word, turned everything passive (“a decision was made”), or misattributed phrases to the wrong person. I'd discovered the attribution I’d been trying to remove actually how a smaller model kept track of who was who.
 
-Then I tried five ways to have it organise the whole meeting:
+Undeterred, I tried five ways to have it organise the whole meeting:
 
-- Write an outline, then fill it in. It filled every heading from every slice, inventing points to do it.
-- List every fact, then group them. Every fact landed in one group.
-- Number every point and sort the points into themes. It sorted by whoever started the sentence.
-- Rewrite the whole draft in one pass. It got stuck repeating itself until it ran out of room.
+- Produce the meeting outline first then fill in each section? Nope. It failed to keep section details within the slice the outline heading was from, even going so far as to invent points to do it.
+- List alls fact, then group them afterwards? Every fact landed in a single group.
+- Number every point and sort the points into themes? It infuriatingly sorted by whoever started the sentence.
+- Rewrite the whole draft in one pass? Clearly, really, a big model task. It got stuck repeating itself until it ran out of room.
 - Gather the headings into themes. Twelve of twenty-one sections went into one bucket.
 
-A big model might have managed any of them. The small one needed the same answer as the week before: keep it on its slices and do the rest in code. The app now rewrites a “she said” opening itself, and only when it can be sure who is meant.
+A cloud model would probably have worked for any of these. A smaller one needed the previous weeks lesson: keep it on its slices and do the rest in code. The app now rewrites a “she said” opening itself, but only does this when it can be sure who is meant.
 
 ## **What I didn’t expect**
 
