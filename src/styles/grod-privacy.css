@@ -53,6 +53,9 @@
 .gv .g-receipts > div:target > dt { color: var(--color-brand-strong); }
 /* a receipt that takes the whole row, held to a reading measure */
 .gv .g-receipts > .gv-wide { grid-column: 1 / -1; }
+/* a receipt long enough to need paragraphs */
+.gv .g-receipts dd > p { margin: 0; }
+.gv .g-receipts dd > p + p { margin-top: 0.75em; }
 .gv .g-receipts > .gv-wide dd { max-width: 72ch; }
 /* two proofs, one under the other */
 .gv-proof { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; min-width: 0; }
