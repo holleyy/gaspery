@@ -273,6 +273,15 @@ export default config({
           // the file, so an empty dek commits fine and then fails the deploy.
           validation: { isRequired: true },
         }),
+        shortDek: fields.text({
+          label: 'Short dek',
+          description: 'One line for lists, and the standfirst on the essay page. Leave empty to use the dek.',
+        }),
+        featured: fields.checkbox({
+          label: 'Start here',
+          description: 'Leads the home page. If several are ticked the newest wins; if none, the newest essay leads.',
+          defaultValue: false,
+        }),
         draft: fields.checkbox({ label: 'Draft', defaultValue: false }),
         template: fields.select({
           label: 'Template',
@@ -438,6 +447,16 @@ export default config({
       path: 'src/data/home/',
       format: { data: 'json' },
       schema: {
+        tagline: fields.text({
+          label: 'Tagline',
+          description: 'The large line at the top of the home page. Leave off the full stop: the page prints it in pink.',
+        }),
+        intro: fields.text({
+          label: 'Introduction',
+          description: 'The line about you beside the tagline.',
+          multiline: true,
+        }),
+        byline: fields.text({ label: 'Byline', description: 'Printed under the introduction, e.g. a name and a city.' }),
         nowSummary: fields.object(
           {
             building: fields.text({ label: 'Building', multiline: true }),

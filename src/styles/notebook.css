@@ -1,0 +1,1005 @@
+/* The notebook: the dark design, with bone paper as its light twin.
+
+   Loaded only by src/layouts/Notebook.astro. Product pages and Studio stay
+   on Base.astro and global.css, so nothing here may lean on a token from
+   that file, and nothing there is touched by this one. The identity studies
+   add src/styles/feature.css on top of this file.
+
+   Layout: every section is the same 24/76 split on one hairline. The rail
+   names the section and keeps its facts; it sticks, so a label never leaves
+   the list it introduces. Proof goes in the column.
+
+   Type: two faces. Newsreader carries anything read or clicked; IBM Plex
+   Mono carries facts and capital labels. Every text size is one of the six
+   serif steps or the two mono sizes declared below. */
+
+:root {
+  color-scheme: dark;
+  --paper: #191712;
+  --plate: #29261F;
+  --ink: #EDE8DC;
+  --ink-2: #BDB8AD;
+  --ink-3: #9A958A;
+  --rule: rgba(237, 232, 220, 0.13);
+  --rule-strong: rgba(237, 232, 220, 0.34);
+  /* Two pinks on purpose: the logo's pink for anything drawn, a softer one
+     for words, which have to hold 4.5:1 on the paper. */
+  --magenta: #FF5896;
+  --magenta-text: #F06AA6;
+  /* For words set on a ground of --ink, which is the other paper's colour:
+     so this is the other paper's pink. */
+  --magenta-on-ink: #B82E70;
+  --teal: #63CCAF;
+
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --t-small: 17px;                       /* deks in lists, utility links */
+  --t-body: 20px;                        /* reading text, navigation */
+  --t-lead: clamp(21px, 1.75vw, 25px);   /* standfirsts, titles in lists */
+  --t-head: clamp(27px, 2.4vw, 34px);    /* headings inside an essay */
+  --t-title: clamp(30px, 3.2vw, 46px);   /* section names, the lead essay */
+  --t-display: clamp(42px, 6vw, 88px);   /* one per page */
+  --m-label: 12px;                       /* mono, capitals */
+  --m-fact: 13px;                        /* mono, facts */
+
+  --gutter: clamp(20px, 3.6vw, 48px);
+  --col-pad: clamp(28px, 4vw, 64px);
+  --section-pad: clamp(44px, 5.6vw, 84px);
+  --measure: 660px;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --paper: #F6F1E6;
+  --plate: #E9E3D5;
+  --ink: #232019;
+  --ink-2: #57523F;
+  --ink-3: #6C6759;
+  --rule: rgba(35, 32, 25, 0.16);
+  --rule-strong: rgba(35, 32, 25, 0.42);
+  --magenta: #D51D6D;
+  --magenta-text: #B82E70;
+  --magenta-on-ink: #F06AA6;
+  --teal: #16755F;
+}
+
+@media (max-width: 767px) {
+  :root { --t-body: 19px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+em { font-style: italic; }
+
+:focus-visible {
+  outline: 2px solid var(--magenta-text);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -60px;
+  z-index: 20;
+  padding: 10px 14px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--t-small);
+  text-decoration: none;
+}
+.skip-link:focus { top: 10px; }
+
+.container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* Mono: labels and facts only. */
+.label {
+  font-family: var(--mono);
+  font-size: var(--m-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.fact {
+  font-family: var(--mono);
+  font-size: var(--m-fact);
+  line-height: 1.55;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Serif: anything you click to move around. */
+.more {
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--magenta);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color 160ms var(--ease);
+}
+.more:hover { color: var(--magenta-text); }
+.back {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: -12px;
+  transition: color 160ms var(--ease);
+}
+.back:hover { color: var(--ink); }
+
+/* The outbound arrow and the permalink star are drawn, so each takes its
+   size from the words beside it. */
+.arr {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  vertical-align: 0.14em;
+  margin-left: 0.24em;
+  overflow: visible;
+}
+.out { color: var(--teal); }
+.star {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  fill: currentColor;
+  margin-right: 0.4em;
+  vertical-align: 0.02em;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.site-header__inner {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.brand {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.brand svg { display: block; height: 28px; width: auto; position: relative; top: 3px; }
+/* The logo pack: one ink and one stop, both from the page's tokens. */
+.mark-ink { fill: var(--ink); }
+.mark-stop { fill: var(--magenta); }
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2.2vw, 28px);
+}
+.nav-link {
+  font-size: var(--t-body);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 160ms var(--ease);
+}
+.nav-link:hover { color: var(--magenta-text); }
+.nav-link[aria-current='page']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  background: var(--magenta);
+}
+.nav-link--rss { color: var(--ink-2); }
+
+/* The paper switch is the square alone: it shows the paper you would
+   switch to. Rendered hidden and shown by its script, so a reader without
+   JavaScript never meets a control that cannot do anything. */
+.theme-toggle:not([hidden]) {
+  min-height: 44px;
+  min-width: 44px;
+  margin-right: -14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.theme-toggle__swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--rule-strong);
+  background: #F6F1E6;
+  transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+}
+:root[data-theme='light'] .theme-toggle__swatch { background: #191712; }
+.theme-toggle:hover .theme-toggle__swatch { border-color: var(--ink-2); transform: scale(1.12); }
+
+/* The split */
+.split {
+  display: grid;
+  grid-template-columns: 24% 76%;
+}
+.split + .split > * { border-top: 1px solid var(--rule); }
+.rail {
+  min-width: 0;
+  padding: var(--section-pad) clamp(20px, 3vw, 48px) var(--section-pad) 0;
+}
+.col {
+  min-width: 0;
+  padding: var(--section-pad) 0 var(--section-pad) var(--col-pad);
+  border-left: 1px solid var(--rule);
+}
+.rail__stick {
+  position: sticky;
+  top: 96px;
+}
+section[id] { scroll-margin-top: 64px; }
+
+.rail h1, .rail h2 {
+  font-size: var(--t-title);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+.rail__note {
+  margin-top: 12px;
+  max-width: 26ch;
+}
+.rail__links {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  list-style: none;
+}
+.rail__links a {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 160ms var(--ease);
+}
+.rail__links a:hover,
+.rail__links a[aria-current='page'] { color: var(--ink); }
+.rail__links a[aria-current='page']::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--magenta);
+}
+.rail__links a span {
+  font-family: var(--mono);
+  font-size: var(--m-fact);
+  color: var(--ink-3);
+}
+
+/* Page heads: sized to their words, not the viewport. */
+.head .rail, .head .col {
+  padding-top: clamp(48px, 7vw, 100px);
+  padding-bottom: clamp(40px, 5vw, 72px);
+}
+.display {
+  position: relative;
+  z-index: 0;
+  font-size: var(--t-display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  max-width: 13em;
+  text-wrap: balance;
+}
+.display a { text-decoration: none; }
+.display a:hover { color: var(--magenta-text); }
+.standfirst {
+  margin-top: clamp(20px, 2.4vw, 32px);
+  max-width: 30em;
+  font-size: var(--t-lead);
+  font-style: italic;
+  line-height: 1.38;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+/* The one out-of-register impression on the home page: the full stop. */
+.stop {
+  position: relative;
+  color: var(--magenta);
+}
+.stop::before {
+  content: '.';
+  position: absolute;
+  left: 0.045em;
+  top: 0.045em;
+  color: var(--teal);
+  z-index: -1;
+}
+
+/* Facts in a head's rail: a labelled list. */
+.facts {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.facts dd {
+  font-family: var(--mono);
+  font-size: var(--m-fact);
+  line-height: 1.5;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Home masthead */
+.about__line {
+  line-height: 1.42;
+  color: var(--ink-2);
+  max-width: 24ch;
+  text-wrap: pretty;
+}
+.about__by { margin-top: 14px; }
+
+/* Home: Nomi arrives along the masthead's hairline. */
+.masthead { position: relative; }
+.masthead .rail, .masthead .col { padding-bottom: clamp(72px, 7.4vw, 108px); }
+.nomi-stage {
+  position: absolute;
+  left: 24%;
+  right: 0;
+  bottom: 0;
+  height: clamp(56px, 6.2vw, 88px);
+  overflow: hidden;
+  pointer-events: none;
+}
+/* Printed standing at the right-hand end. With JavaScript she is hidden until
+   her script has placed her, so she never flashes there before running in. */
+.nomi-actor {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 800 / 458.8;
+}
+.js .nomi-actor { visibility: hidden; }
+.nomi-stage.is-live .nomi-actor { left: 0; right: auto; will-change: transform; }
+.nomi-actor svg { display: block; width: 100%; height: 100%; pointer-events: auto; cursor: pointer; }
+
+/* 404: the chase. Nomi is larger here than on the home page, and stands a
+   little short of the right end with the ball on the line ahead of her.
+   Everything is sized from the stage's height, so it holds at any width;
+   her script (chase in src/lib/nomi/arrive.js) reads these resting places. */
+.lost { position: relative; --chase-h: clamp(64px, 9vw, 128px); }
+.lost .rail, .lost .col { padding-bottom: calc(var(--chase-h) + clamp(40px, 5vw, 72px)); }
+.nomi-stage.nomi-stage--chase { height: var(--chase-h); }
+.nomi-stage--chase .nomi-actor { right: calc(var(--chase-h) * 0.42); }
+/* The ball is the logo's full stop at her scale, lifted by the teal pass
+   that shows from behind it. */
+.nomi-ball {
+  position: absolute;
+  right: calc(var(--chase-h) * 0.14);
+  bottom: calc(var(--chase-h) * 0.03);
+  height: 16.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--magenta);
+  box-shadow: calc(var(--chase-h) * 0.03) calc(var(--chase-h) * 0.03) 0 var(--teal);
+  will-change: transform;
+}
+.js .nomi-ball { visibility: hidden; }
+
+/* Lead essay */
+.lead__facts {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lead__title {
+  font-size: var(--t-title);
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  max-width: 17em;
+  text-wrap: balance;
+}
+.lead__title a { text-decoration: none; }
+.lead__title a:hover { color: var(--magenta-text); }
+.lead__dek {
+  margin-top: 18px;
+  max-width: 34em;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.lead .more { margin-top: 14px; }
+
+/* Writing rows. An essay row is one link; a link post's title goes to the
+   source and its star to the permalink. */
+.rows { list-style: none; }
+.row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  column-gap: clamp(16px, 2.4vw, 36px);
+  align-items: baseline;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+}
+.rows li:first-child .row { padding-top: 0; }
+.rows li:last-child .row { border-bottom: 0; padding-bottom: 0; }
+.row__title {
+  display: block;
+  font-size: var(--t-lead);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  text-decoration: none;
+  transition: transform 200ms var(--ease), color 160ms var(--ease);
+}
+.row__dek {
+  margin-top: 6px;
+  max-width: 38em;
+  font-size: var(--t-small);
+  line-height: 1.48;
+  color: var(--ink-2);
+  text-wrap: pretty;
+  /* A long standfirst is cut to three lines in a list; the essay page
+     carries it whole. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.row__meta { text-align: right; white-space: nowrap; }
+a.row:hover .row__title { transform: translateX(4px); }
+a.row:hover .row__meta { color: var(--ink); }
+.row--link .row__title:hover { color: var(--magenta-text); }
+.row--link .row__meta { display: flex; flex-direction: column; align-items: flex-end; }
+.new { font-weight: 500; color: var(--magenta-text); }
+.perma {
+  font-size: var(--t-small);
+  color: var(--teal);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  transition: color 160ms var(--ease);
+}
+.perma:hover { color: var(--ink); }
+
+/* Apps */
+.apps {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(28px, 3.4vw, 52px) clamp(20px, 2.6vw, 40px);
+}
+.app { grid-column: span 2; text-decoration: none; display: block; }
+.app--lead { grid-column: span 3; }
+.app__plate {
+  background: var(--plate);
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3%;
+}
+.app__plate img {
+  max-height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+.app__head {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.app__name {
+  font-weight: 400;
+  font-size: var(--t-lead);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  transition: transform 200ms var(--ease);
+}
+a.app:hover .app__name { transform: translateX(4px); }
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--ink-3);
+  flex: none;
+}
+.status--live { color: var(--ink); }
+.status--live::before { background: var(--magenta); border-color: var(--magenta); }
+.app__dek {
+  margin-top: 8px;
+  font-size: var(--t-small);
+  line-height: 1.48;
+  color: var(--ink-2);
+  max-width: 32em;
+  text-wrap: pretty;
+}
+.app__meta { margin-top: 8px; color: var(--ink-3); }
+
+/* Now, on the home page */
+.now {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(24px, 3vw, 56px);
+  max-width: 900px;
+}
+.now__body {
+  margin-top: 6px;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+.now-more { margin-top: 18px; }
+
+/* Now, the page */
+.now-list { margin-top: clamp(28px, 3.4vw, 48px); max-width: 860px; }
+.now-entry {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 8px 24px;
+  padding: 24px 0;
+  border-top: 1px solid var(--rule);
+}
+.now-entry:last-child { border-bottom: 1px solid var(--rule); }
+.now-entry h2 { padding-top: 5px; }
+.now-entry p { line-height: 1.42; text-wrap: pretty; }
+.now-list + .back { margin-top: 20px; }
+.paths { margin-top: 24px; }
+.paths { display: flex; flex-direction: column; align-items: flex-start; }
+
+/* The letter */
+.letter__line {
+  font-size: var(--t-head);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  max-width: 18em;
+  text-wrap: balance;
+}
+.letter__actions { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px; }
+/* A button's words are a label, so they stay in mono capitals. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 26px;
+  font-family: var(--mono);
+  font-size: var(--m-label);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+.btn:hover { background: transparent; color: var(--ink); }
+
+/* Contents rail: follows the reader down an essay. */
+.toc {
+  position: sticky;
+  top: 104px;
+}
+.toc ol {
+  list-style: none;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+}
+.toc a {
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--ink-3);
+  text-decoration: none;
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  align-items: baseline;
+  padding: 7px 0;
+  transition: color 160ms var(--ease);
+}
+.toc a::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: transparent;
+  transform: translateY(-2px);
+}
+.toc a:hover, .toc a.is-here { color: var(--ink); }
+.toc a.is-here::before { background: var(--magenta); }
+
+/* Elsewhere: the rail of the About page. */
+.elsewhere { position: sticky; top: 104px; }
+.elsewhere ul { list-style: none; margin-top: 10px; }
+.elsewhere a {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  transition: color 160ms var(--ease);
+}
+.elsewhere a:hover { color: var(--ink); }
+
+/* Reading column */
+.prose { line-height: 1.62; }
+.prose > * { max-width: var(--measure); }
+.prose > * + * { margin-top: 1.05em; }
+.prose p { text-wrap: pretty; hanging-punctuation: first; }
+.prose a {
+  text-decoration: underline;
+  text-decoration-color: var(--magenta);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: color 160ms var(--ease);
+}
+.prose a:hover { color: var(--magenta-text); }
+.prose h2 {
+  margin-top: 2.1em;
+  padding-top: 0.9em;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-head);
+  font-weight: 400;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  scroll-margin-top: 88px;
+}
+.prose h2 + * { margin-top: 0.7em; }
+.prose h3 {
+  margin-top: 1.8em;
+  font-size: var(--t-lead);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+.prose ul, .prose ol { padding-left: 1.2em; }
+.prose li + li { margin-top: 0.4em; }
+.prose strong { font-weight: 600; }
+.prose code {
+  font-family: var(--mono);
+  font-size: var(--m-fact);
+  padding: 2px 5px;
+  background: var(--plate);
+}
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+/* Quoting a source: their voice set off by a teal rule, yours beside it. */
+.prose blockquote {
+  padding-left: clamp(18px, 2.2vw, 30px);
+  border-left: 2px solid var(--teal);
+}
+.prose blockquote p { font-size: var(--t-lead); line-height: 1.5; }
+.prose blockquote p + p { margin-top: 0.8em; }
+.prose blockquote cite {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: var(--m-label);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+/* A photograph in an essay: printed straight on a plate, caption in mono. */
+.prose > .riso-photo {
+  max-width: min(100%, 860px);
+  margin-top: 2em;
+  margin-bottom: 2em;
+}
+.riso-photo img { width: 100%; }
+.riso-photo figcaption {
+  margin-top: 10px;
+  font-family: var(--mono);
+  font-size: var(--m-fact);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+/* End mark: the asterisk, with the essay page's one out-of-register
+   impression behind it. */
+.endmark {
+  margin-top: 2.4em;
+  width: 38px;
+  height: 38px;
+  position: relative;
+}
+.endmark svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 1.3;
+  stroke-linecap: square;
+}
+.endmark svg:first-child { stroke: var(--teal); transform: translate(3px, 3px); }
+.endmark svg:last-child { stroke: var(--magenta); }
+
+/* After the essay */
+.after {
+  margin-top: clamp(48px, 6vw, 88px);
+  max-width: 860px;
+}
+.neighbours {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.neighbour {
+  display: block;
+  padding: 26px 0 28px;
+  text-decoration: none;
+  min-width: 0;
+}
+.neighbour:first-child { padding-right: clamp(20px, 3vw, 40px); }
+.neighbour + .neighbour,
+.neighbour--older:only-child {
+  grid-column: 2;
+  padding-left: clamp(20px, 3vw, 40px);
+  padding-right: 0;
+  border-left: 1px solid var(--rule);
+}
+.neighbour__title {
+  display: block;
+  margin-top: 10px;
+  font-size: var(--t-lead);
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  transition: transform 200ms var(--ease);
+}
+.neighbour__date { display: block; margin-top: 10px; color: var(--ink-3); }
+.neighbour:hover .neighbour__title { transform: translateX(4px); }
+.after .back { margin-top: 20px; }
+
+/* App pages */
+.app-head .rail .fact { display: block; }
+.app-head .rail .status { display: flex; margin-top: 6px; }
+.spread .rail h2 {
+  margin-top: 8px;
+  font-size: var(--t-lead);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.shot { background: var(--plate); padding: clamp(14px, 3%, 40px); max-width: 980px; }
+/* Never larger than the file, and a portrait phone is capped in height
+   and stands in the middle of its plate. */
+.shot img { width: auto; max-width: 100%; max-height: min(78vh, 720px); margin: 0 auto; }
+/* No screenshot yet: an honest, smaller plate that says so. */
+.shot--empty {
+  max-width: 560px;
+  aspect-ratio: 16 / 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.spread__body {
+  margin-top: 20px;
+  max-width: 34em;
+  line-height: 1.52;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.app-lede > p { max-width: 34em; line-height: 1.5; text-wrap: pretty; }
+.app-lede > p + p { margin-top: 1em; }
+.app-lede a {
+  text-decoration: underline;
+  text-decoration-color: var(--magenta);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.app-lede + .shot { margin-top: clamp(28px, 3.4vw, 48px); }
+.site-door { max-width: 40ch; margin-top: 4px; }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--rule); }
+.site-footer__inner {
+  padding-top: 32px;
+  padding-bottom: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+}
+.inks {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.inks i { width: 10px; height: 10px; flex: none; }
+.inks i:nth-child(1) { background: var(--magenta); }
+.inks i:nth-child(2) { background: var(--teal); margin-left: -6px; }
+/* The statutory imprint (Imprint.astro): plain facts, set as facts. */
+.imprint {
+  font-family: var(--mono);
+  font-size: var(--m-label);
+  line-height: 1.7;
+  color: var(--ink-3);
+  max-width: 62ch;
+}
+.imprint a { color: var(--ink-2); }
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  list-style: none;
+}
+.footer-links a {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 160ms var(--ease);
+}
+.footer-links a:hover { color: var(--ink); }
+
+@media (max-width: 1023px) {
+  .split { grid-template-columns: 28% 72%; }
+  .row { grid-template-columns: 96px minmax(0, 1fr) auto; }
+  .nomi-stage { left: 28%; }
+}
+
+@media (max-width: 767px) {
+  .split { grid-template-columns: 1fr; }
+  .rail { padding: 36px 0 0; }
+  .col { padding: 20px 0 40px; border-left: 0; }
+  .split + .split > .col { border-top: 0; }
+  .rail__stick, .elsewhere { position: static; }
+  .rail__note { max-width: none; }
+  /* An empty rail, or one holding only the contents list, has nothing to
+     say above a column on a phone. */
+  .rail:empty, .rail--aside { display: none; }
+  .rail:empty + .col, .rail--aside + .col { border-top: 1px solid var(--rule); padding-top: 32px; }
+
+  .head .rail { padding-top: 28px; padding-bottom: 0; }
+  .head .col { padding-top: 12px; padding-bottom: 36px; }
+  .back { margin-top: 0; }
+  .facts {
+    margin-top: 4px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+  }
+
+  /* The home masthead leads with its words; the line about me follows. */
+  .masthead { display: flex; flex-direction: column-reverse; }
+  .masthead .col { padding-top: 40px; padding-bottom: 0; }
+  .masthead .rail { padding-top: 20px; padding-bottom: 84px; }
+  .about__line { max-width: 30ch; }
+  .nomi-stage { left: 0; height: 52px; }
+  .lost .col { padding-bottom: calc(var(--chase-h) + 36px); }
+
+  .lead__facts { flex-direction: row; flex-wrap: wrap; gap: 0 20px; }
+
+  .row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'date meta' 'body body';
+    row-gap: 8px;
+    padding: 20px 0;
+  }
+  .row__date { grid-area: date; }
+  .row__body { grid-area: body; }
+  .row__meta { grid-area: meta; }
+  .row--link .row__meta { flex-direction: row; align-items: center; gap: 16px; }
+
+  .apps { grid-template-columns: 1fr; }
+  .app, .app--lead { grid-column: auto; }
+
+  .now { grid-template-columns: 1fr; gap: 22px; }
+  .now-entry { grid-template-columns: 1fr; }
+
+  .neighbours { grid-template-columns: 1fr; }
+  .neighbour:first-child { padding-right: 0; }
+  .neighbour + .neighbour,
+  .neighbour--older:only-child {
+    grid-column: auto;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .neighbour + .neighbour { border-top: 1px solid var(--rule); }
+
+  .elsewhere ul { display: flex; flex-wrap: wrap; gap: 0 20px; }
+}
+
+/* On a narrow phone the header becomes two rows: the logo and the paper
+   switch, then the links. */
+@media (max-width: 479px) {
+  .nav-link--rss { display: none; }
+  .site-header { position: static; }
+  .site-header__inner {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0 22px;
+    padding-top: 6px;
+    padding-bottom: 4px;
+  }
+  .site-header__inner::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
+  .site-nav { display: contents; }
+  .brand { order: 1; margin-right: auto; }
+  .theme-toggle { order: 2; }
+  .nav-link { order: 4; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

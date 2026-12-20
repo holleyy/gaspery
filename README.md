@@ -32,25 +32,38 @@ another host is the pageview counter.
 
 ```
 src/
-  styles/global.css   # the theme: tokens, layout, components, responsive, a11y
-  layouts/Base.astro  # <html> shell + font links
+  styles/
+    global.css        # the Riso theme: the product pages
+    notebook.css      # the notebook theme: dark paper, bone as its light twin
+    feature.css       # the identity studies' stage, on top of notebook.css
+    studio.css        # Studio's poster of app names, on top of notebook.css
+  layouts/
+    Base.astro        # <html> shell for the Riso pages
+    Notebook.astro    # <html> shell, header and footer for the notebook pages
   lib/
     links.ts          # the only module that knows what makes a `writing` entry a link post
-    bskyPulse.ts      # latest-post fetch for the rail's Bluesky pulse
+    notebook.ts       # list rows, the lead essay, newer and older, dates
+    paper.ts          # which paper a notebook page is on (dark or bone)
+    essayCard.ts      # draws a post's share card at build time, from the typeface files
+    nomi/             # the logo's dog: the rig and her arrival on the home page
+    bskyPulse.ts      # latest-post fetch for the Bluesky pulse (not placed in the notebook yet)
     appStatus.ts      # app status-pill helpers
     inlineMarkdoc.ts  # inline Markdoc render helper (Now-panel entries)
   components/
-    Rail.astro              # identity, nav, elsewhere links, pulse, colophon
-    Hero.astro              # eyebrow + misregistered headline + halftone
-    WritingList.astro       # the writing stream — essays and link posts
-    AppsList.astro          # small tools + "Currently" note
-    Footer.astro            # subscribe + registration marks
-    RegistrationMark.astro  # the printer's crosshair motif
-    Pulse.astro             # rail's latest-Bluesky-post block
-    RisoPhoto.astro         # duotone photo + halftone, for prose bodies
-    AppPageHeader.astro     # /apps/[id] header
-    QuietAppBody.astro      # /apps/[id] "quiet" template body
-    EditorialAppBody.astro  # /apps/[id] "editorial" template body
+    notebook/
+      SiteHeader.astro    # wordmark, navigation, feed, paper switch
+      SiteFooter.astro    # two inks, imprint, elsewhere links
+      Wordmark.astro      # the Gaspery wordmark from the logo pack
+      Nomi.astro          # the dog on the home masthead
+      PaperSwitch.astro   # the one-square dark / bone switch
+      PostRows.astro      # a writing list: essays and link posts
+      WritingIndex.astro  # /writing, /essays and /links
+      TextPage.astro      # /about and /company
+      Elsewhere.astro     # the elsewhere links, from the Sidebar entry
+    Pulse.astro             # latest-Bluesky-post block (not placed in the notebook yet)
+    RisoPhoto.astro         # a photograph in a prose body
+    FeatureArticle.astro    # an identity study: its frame, stage and closing rows
+    feature/                # the six blocks a study is built from
   content.config.ts  # 4 Zod-validated collections: writing, apps, appPages, about
   content/
     writing/*.mdoc  # title, date, dek, draft; readingTime required only for essays;
@@ -59,7 +72,7 @@ src/
     appPages/*.mdoc   # long-form /apps/[id] pages (quiet or editorial)
     about/index.mdoc  # the /about singleton's prose body
   data/
-    home/index.json     # homepage hero + now-summary copy
+    home/index.json     # homepage tagline, introduction, byline + now-summary copy
     now/index.json      # the /now page's entries
     sidebar/index.json  # rail "elsewhere" links + Bluesky pulse settings
   pages/
@@ -124,12 +137,17 @@ whole site builds from content, and the feed carries both essays and link
 posts. What you'll actually want to change if you're reusing this as your own
 theme:
 
-- **Name, role, monogram:** set once as the defaults of `name`, `role` and
-  `monogram` in `src/components/Rail.astro` (currently `Gaspery.`, `Words,
-  design, tools & links`, `G`) — pages pass only `current`. The author's name
-  in the colophon lives in that same file.
+- **Tagline, introduction, byline:** the Homepage entry at `/keystatic`
+  (`src/data/home/index.json`). The wordmark is
+  `src/components/notebook/Wordmark.astro`.
+- **Tab icon and share cards:** `public/favicon.svg` is drawn by hand from the
+  wordmark's G. `node scripts/brand-assets.mjs` prints the site's share card
+  (`public/og/card.png`), `favicon.ico` and `apple-touch-icon.png` from the
+  logo files in `src/assets/logo`. Each post's own card is drawn by the build
+  (`src/lib/essayCard.ts`, served at `/og/writing/<slug>.png`), so there is
+  nothing to run when you publish.
 - **Elsewhere links:** Email/GitHub/Bluesky/Mastodon/Letterboxd/RSS live in
   `src/data/sidebar/index.json`, also editable at `/keystatic` → Sidebar.
-- **Subscribe button:** `src/components/Footer.astro` is an honest stand-in —
-  it swaps to "Coming soon" on click rather than linking anywhere, until
+- **The letter:** the last section of `src/pages/index.astro` is an honest
+  stand-in. It says the letter is starting soon and offers the feed, until
   there's a real newsletter behind it.

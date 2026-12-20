@@ -1,0 +1,45 @@
+---
+/* The paper switch: one square, showing the paper you would switch to.
+
+   Two states, not three. The notebook is designed dark, so there is no
+   "follow my system" to hand back to: dark is the default and bone is one
+   click away. The rule and the storage key live in src/lib/paper.ts.
+
+   Carries the class scripts/verify-parity.sh counts: a page has exactly one
+   appearance control. Rendered hidden and shown by the script, so a reader
+   without JavaScript never meets a control that cannot do anything. */
+---
+<button type="button" class="theme-toggle" hidden>
+  <span class="theme-toggle__swatch" aria-hidden="true"></span>
+</button>
+
+<script>
+  import { PAPER_STORAGE_KEY, resolvePaper, type Paper } from '../../lib/paper';
+
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('.theme-toggle');
+
+  function paint(theme: Paper) {
+    root.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', theme === 'dark' ? '#191712' : '#F6F1E6');
+    const next = `Switch to ${theme === 'dark' ? 'bone' : 'dark'} paper`;
+    button?.setAttribute('aria-label', next);
+    button?.setAttribute('title', next);
+  }
+
+  if (button) {
+    paint(resolvePaper(root.dataset.theme));
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const next: Paper = resolvePaper(root.dataset.theme) === 'dark' ? 'light' : 'dark';
+      try {
+        localStorage.setItem(PAPER_STORAGE_KEY, next);
+      } catch {
+        /* The choice will not survive the page, but the page still turns. */
+      }
+      paint(next);
+    });
+  }
+</script>

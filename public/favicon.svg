@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <rect x="8" y="8" width="30" height="30" rx="2" fill="#2FA68E"/>
-  <rect x="2" y="2" width="30" height="30" rx="2" fill="#D63A86"/>
-  <text x="17" y="18" text-anchor="middle" dominant-baseline="central"
-        font-family="Georgia, 'Times New Roman', serif" font-weight="700"
-        font-size="22" fill="#F6F1E6">A</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The wordmark's G and its full stop, from the logo pack, on dark paper.
+       The same letter as src/components/notebook/Wordmark.astro. -->
+  <rect width="64" height="64" rx="13" fill="#191712"/>
+  <path transform="translate(6 14) scale(0.13740) translate(-167 -481)" fill="#EDE8DC"
+        d="M 167 617 C 167 536 232 481 312 481 C 355 481 408 493 408 539 C 408 559 399 573 385 573 C 354 573 373 506 317 506 C 274 506 250.5 547 250.5 605 C 250.5 663 272 706.5 311.5 706.5 C 335 706.5 340.5 696 340.5 675 L 340.5 662 C 340.5 615 306 634 306 614.5 C 306 607 311.5 603 320 603 L 415 603 C 424 603 429 607.5 429 614.5 C 429 629 410 619.5 410 655 C 410 678 406.5 695 390 710 C 369 729 333 743 297 743 C 223 743 167 691.5 167 617 Z"/>
+  <circle cx="51.5" cy="42.5" r="7.5" fill="#FF5896"/>
 </svg>

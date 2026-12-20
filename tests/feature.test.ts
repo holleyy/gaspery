@@ -184,42 +184,13 @@ test('no app’s private ink is baked into the format', () => {
   assert.doesNotMatch(featureCss, /grod/i, 'feature.css still carries a study-specific token');
 });
 
-test('the feature page closes its imprint inside the reading column', () => {
-  // Every other page sets the imprint in its 680px column; a bare <Imprint />
-  // as a child of the full-width .feature main ran edge to edge.
+test('a study closes on the notebook footer, which carries the one imprint', () => {
+  // The study used to set its own <Imprint /> in its own column. It is on
+  // the notebook layout now, whose footer carries it; a second one here
+  // would print the statutory facts twice on one page.
   const featureArticle = readFileSync(new URL('../src/components/FeatureArticle.astro', import.meta.url), 'utf8');
-  const featureCss = readFileSync(new URL('../src/styles/feature.css', import.meta.url), 'utf8');
-  assert.match(featureArticle, /<footer class="feature__foot">\s*<Imprint \/>\s*<\/footer>/);
-  const rule = featureCss.match(/\.feature__foot\s*\{([^}]*)\}/);
-  assert.ok(rule, '.feature__foot rule missing');
-  assert.match(rule![1], /max-width:\s*680px/);
-  assert.match(rule![1], /margin:\s*0 auto/);
-  assert.match(rule![1], /padding:\s*0 24px 96px/);
-  // One rule at the foot: the imprint's. The end row draws none.
-  const end = featureCss.match(/\.feature__end\s*\{([^}]*)\}/);
-  assert.ok(end, '.feature__end rule missing');
-  assert.doesNotMatch(end![1], /border-top/);
-  // The essay page's end row follows the same foot: one rule, the imprint's.
-  const essayPage = readFileSync(new URL('../src/pages/writing/[...id].astro', import.meta.url), 'utf8');
-  const essayEnd = essayPage.match(/\.article__end\s*\{([^}]*)\}/);
-  assert.ok(essayEnd, '.article__end rule missing');
-  assert.doesNotMatch(essayEnd![1], /border-top/);
-  // About, Now, and Company close the same way, and so does the studio
-  // page's foot, whose rules live in a stylesheet rather than the page.
-  for (const [file, cls] of [
-    ['src/pages/about.astro', 'about-page__end'],
-    ['src/pages/now.astro', 'now-page__end'],
-    ['src/pages/company.astro', 'company-page__end'],
-    ['src/styles/studio.css', 'studio-foot'],
-  ]) {
-    const page = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    const rule = page.match(new RegExp(`\\.${cls}\\s*\\{([^}]*)\\}`));
-    assert.ok(rule, `.${cls} rule missing`);
-    assert.doesNotMatch(rule![1], /border-top/, `${file}: end row still draws a rule`);
-  }
-  // The editorial app page's closing row too.
-  const globalCss = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
-  const appClosing = globalCss.match(/\.app-editorial__closing\s*\{([^}]*)\}/);
-  assert.ok(appClosing, '.app-editorial__closing rule missing');
-  assert.doesNotMatch(appClosing![1], /border-top/);
+  assert.doesNotMatch(featureArticle, /Imprint/);
+  assert.doesNotMatch(featureArticle, /<main\b/, 'the layout owns the page’s one <main>');
+  const footer = readFileSync(new URL('../src/components/notebook/SiteFooter.astro', import.meta.url), 'utf8');
+  assert.match(footer, /<Imprint \/>/);
 });

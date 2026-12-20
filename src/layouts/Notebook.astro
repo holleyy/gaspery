@@ -1,0 +1,112 @@
+---
+/* The notebook's layout: the dark design, with bone paper as its light twin.
+
+   Home, the writing lists, essays, link posts, identity studies, About, Now,
+   Company, the app pages and the 404 use it. Product pages and Studio stay
+   on Base.astro. The two share nothing but the head's facts (canonical,
+   share card, feed, analytics), repeated here on purpose: Base.astro is the
+   product pages' layout too, and their HTML is held byte for byte by
+   scripts/verify-parity.sh, so this port does not reach into it. */
+import '../styles/notebook.css';
+import FONT_FACES from '../lib/fonts.json';
+import SiteHeader from '../components/notebook/SiteHeader.astro';
+import SiteFooter from '../components/notebook/SiteFooter.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  /* The header link to mark as the current place, by its label. */
+  current?: string;
+  card?: { src: string; alt: string };
+  /* A page whose blocks run edge to edge (an identity study) sets its own
+     margins, so its <main> is not the page container. */
+  bleed?: boolean;
+}
+const { title, description = 'Product, design & small software. A working notebook.', current, card, bleed = false } = Astro.props;
+
+/* Two faces: Newsreader for anything read or clicked, IBM Plex Mono for
+   facts and labels. Served from this site; see Base.astro for how the
+   strings map to files (scripts/fetch-fonts.mjs, src/lib/fonts.json). */
+const families = [
+  'family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,300..800',
+  'family=IBM+Plex+Mono:wght@400;500',
+];
+const faces = FONT_FACES as Record<string, string>;
+const fontFaces = families.map((family) => {
+  if (!faces[family]) throw new Error(`No local typeface for "${family}". Run: node scripts/fetch-fonts.mjs`);
+  return faces[family];
+}).join('');
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(card?.src ?? '/og/card.png', Astro.site);
+const ogAlt = card?.alt ?? 'Gaspery. A working notebook, printed in two inks, slightly out of register.';
+---
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#191712" />
+
+    {/* Runs before first paint, so it is inline and unbundled. The page is
+        dark as served; only a stored choice of `light` turns it to bone
+        (resolvePaper in src/lib/paper.ts is the same rule, and
+        tests/notebook.test.ts pins the key repeated here). The `js` class lets
+        the stylesheet hold back anything a script is about to place.
+        localStorage throws in some privacy modes; the page then stays dark. */}
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        var stored = null;
+        try { stored = localStorage.getItem('theme'); } catch (e) {}
+        if (stored === 'light') {
+          root.dataset.theme = 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', '#F6F1E6');
+        }
+      })();
+    </script>
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gaspery" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Gaspery · a working notebook"
+      href="/rss.xml"
+    />
+
+    <style is:inline set:html={fontFaces}></style>
+    {/* Counterscale, as on every page: see Base.astro. */}
+    <script
+      id="counterscale-script"
+      data-site-id="gaspery"
+      src="https://counterscale.holleyalex.workers.dev/tracker.js"
+      defer
+    ></script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader current={current} />
+    <main class={bleed ? undefined : 'container'} id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+  </body>
+</html>

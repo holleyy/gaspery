@@ -37,16 +37,13 @@ while IFS= read -r f; do
   fi
 done < <(find dist/client -name '*.html' | sort)
 
-# Every page carries exactly one appearance control: the site's theme
-# toggle (ThemeToggle.astro) or, on /studio, the studio switch
-# (StudioSwitch.astro). Never two of any kind, and never one of each:
-# each is a native radio group and two mounted controls would fight over
-# which is checked.
+# Every page carries exactly one appearance control: the notebook's paper
+# switch (PaperSwitch.astro). Never two: both would write the same choice
+# and fight over which state the page is in.
 while IFS= read -r f; do
   theme=$(grep -o 'class="theme-toggle"' "$f" | wc -l | tr -d ' ')
-  studio=$(grep -o 'class="studio-switch"' "$f" | wc -l | tr -d ' ')
-  if [ $((theme + studio)) -ne 1 ]; then
-    echo "APPEARANCE CONTROL COUNT WRONG: $f has theme=$theme studio=$studio, expected exactly one of either"
+  if [ "$theme" -ne 1 ]; then
+    echo "APPEARANCE CONTROL COUNT WRONG: $f has theme=$theme, expected exactly one"
     fail=1
   fi
 done < <(find dist/client -name '*.html' | sort)

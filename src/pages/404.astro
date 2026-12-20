@@ -1,33 +1,28 @@
 ---
-import Base from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro';
-import Imprint from '../components/Imprint.astro';
-import ThemeToggle from '../components/ThemeToggle.astro';
+import Notebook from '../layouts/Notebook.astro';
+import Nomi from '../components/notebook/Nomi.astro';
 
 /* The whole audience arrives by link, so a mangled or stale one lands here.
-   The page is a blank leaf in the notebook: same press, one quiet joke,
-   two ways back. Astro serves this with a real 404 status. */
+   The page is a blank leaf in the notebook: one quiet joke, two ways back,
+   and Nomi chasing her ball along the bottom of it, which is the only thing
+   on the leaf. Astro serves this with a real 404 status. */
 ---
-<Base
+<Notebook
   title="Blank page · Gaspery"
   description="Nothing is printed at this address."
 >
-  <main class="app-page" id="main">
-    <Hero
-      eyebrow="Nothing printed at this address"
-      title="Blank page."
-      intro="There's no page here. The link may be old, or the type was set wrong. Everything that made the run is back in the notebook."
-    />
-    <nav class="paths" aria-label="Ways back">
-      <a class="more-link" href="/">Back to the notebook <span>→</span></a>
-      <a class="more-link" href="/writing">The writing archive <span>→</span></a>
-    </nav>
-    <ThemeToggle />
-
-    <Imprint />
-  </main>
-</Base>
-
-<style>
-  .paths { display: flex; flex-direction: column; }
-</style>
+  <div class="split head lost">
+    <div class="rail">
+      <p class="label">Nothing printed at this address</p>
+    </div>
+    <div class="col">
+      <h1 class="display">Blank page<span class="stop">.</span></h1>
+      <p class="standfirst">There's no page here. The link may be old, or the type was set wrong. Everything that made the run is back in the notebook.</p>
+      <nav class="paths" aria-label="Ways back">
+        <a class="more" href="/">Back to the notebook &rarr;</a>
+        <a class="more" href="/writing">The writing archive &rarr;</a>
+      </nav>
+    </div>
+    <Nomi chase />
+  </div>
+</Notebook>

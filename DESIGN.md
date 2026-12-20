@@ -74,27 +74,6 @@ typography:
     fontWeight: 600
     letterSpacing: "0.14em"
     textTransform: "uppercase"
-  featureDisplay:
-    fontFamily: "Merriweather, Georgia, 'Times New Roman', serif"
-    fontSize: "clamp(30px, 3.8vw, 56px)"
-    fontWeight: 800
-    lineHeight: 1.04
-    letterSpacing: "-0.03em"
-    note: "Tops out at the documented display step; the clamp floor is a responsive minimum, not a new step."
-  featureSection:
-    fontFamily: "Merriweather, Georgia, 'Times New Roman', serif"
-    fontSize: "clamp(26px, 3vw, 34px)"
-    fontWeight: 800
-    lineHeight: 1.15
-  featureBody:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    fontSize: "18px"
-    lineHeight: 1.7
-  featureDetail:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    fontSize: "16px"
-    lineHeight: 1.62
-    note: "A Spec section's supporting paragraph — a step below featureBody, so the standfirst above it stays dominant."
   grodPoster:
     fontFamily: "Merriweather, Georgia, 'Times New Roman', serif"
     fontSize: "clamp(64px, 12.5vw, 184px)"
@@ -196,6 +175,13 @@ The token and component reference for the Riso / Overprint D2 visual system. Thi
 is the concrete companion to [`PRODUCT.md`](PRODUCT.md) (why it looks this way)
 and [`README.md`](README.md) (how the theme runs) — the lookup table for building
 anything new without drifting from what's already shipped.
+
+**Where it applies.** This system now dresses the product sites only (GRØD,
+Skål, Afterframe, Cats by Post). The notebook's own pages (home, the writing
+lists, essays, link posts, identity studies, Studio, About, Now, Company, the
+app pages, the 404) are set in the dark notebook design, which has its own
+layout and stylesheet and is described in [section 7](#7-the-notebook). The two
+share no tokens, so a change to one cannot move the other.
 
 The design is locked. `src/styles/global.css` is the actual source of truth; if
 anything here ever disagrees with it, the code wins and this doc is stale — fix
@@ -379,25 +365,9 @@ line) · 19/700 serif (nav item) · 18/700 serif (app name) · 14/600 sans ("mor
 links) · 13/600 sans (currently link) · 10/700 sans upper (tag/status pill).
 
 ### The feature format's scale
-The feature format (`.feature`) runs a display
-scale above the reading column's — declared as `featureDisplay` /
-`featureSection` / `featureBody` / `meta` in the frontmatter above, and applied
-only inside `.feature`; every page outside it keeps the `display` / `headline`
-/ `title` / `body` steps unchanged.
-- **Feature Display** (Merriweather 800, `clamp(30px, 3.8vw, 56px)`,
-  line-height 1.04, letter-spacing -0.03em): the format's hero heading. Its
-  ceiling is 56px — the same value as the `display` step above — reached
-  through a clamp rather than a step above it; the clamp floor (30px) is a
-  responsive minimum, not an additional size.
-- **Feature Section** (Merriweather 800, `clamp(26px, 3vw, 34px)`,
-  line-height 1.15): section headings inside a feature body
-  (`.feature__body > h2`) — a genuinely new step, above `headline`'s 22px.
-- **Feature Body** (Inter 400, 18px/1.7): body copy inside a feature body — a
-  step above the reading column's 17px `body`.
-- **Meta** (IBM Plex Mono 600, 12px, uppercase, 0.14em tracking): eyebrows and
-  the `01` / `NAME` key labels. The format's third typeface, on top of the
-  Merriweather/Inter pairing above — requested only on feature pages, so
-  ordinary pages still carry two faces as before.
+The identity studies (`.feature`) no longer run a scale of their own. They are
+on the notebook layout and set every size from its six serif steps and two
+mono sizes: see [Identity studies in section 7](#7-the-notebook).
 
 ### The GRØD site's scale
 The GRØD site (`/grod`, `/grod/features`, `/grod/craft`; every rule scoped under `.g` in
@@ -558,7 +528,7 @@ exposed in Keystatic as the `cite` block's "Attribution" input.
 - **Keyboard:** a global `:focus-visible` ring — 2px `--color-brand` outline, 3px offset, no glow (flat press) — and a skip link in `Base.astro` (`href="#main"`; every page's main landmark carries `id="main"`), parked above the viewport until focused. `::selection` prints in `--color-brand-strong` with paper text (4.5:1+ both schemes).
 - **Touch (≤1000px):** collapsed nav links carry 6px and Elsewhere links 4px vertical padding, lifting the wrapping rows past WCAG 2.5.8's 24px target floor (measured 29px / 32px at 375).
 - **Essay rows:** the whole-row anchor puts the `h3` first in DOM (its accessible name leads with the title, not the date); `order` in `global.css` restores the visual stack of meta above title. Decorative glyphs (`↗`, the `→` marker, `/` separators) are `aria-hidden`.
-- **Link-preview card:** every page ships canonical + OG/Twitter meta and dual-scheme `theme-color` from `Base.astro`; the shared `og:image` is `/public/og/card.png` — a 1200×630 riso print of the misregistered wordmark on bone with the halftone field and registration marks, i.e. the hero's exact recipe at card scale. Regenerate it in the same two inks if the wordmark or palette ever changes. The card keeps the 56/800 hero recipe on purpose: the rail wordmark is its rail-scale cousin, not a replacement.
+- **Link-preview cards:** every page ships canonical + OG/Twitter meta from its layout. There are two kinds of card, both 1200×630 on the notebook's dark paper. **The site card** (`/public/og/card.png`) is the logo pack's lockup with the ball out of Nomi's mouth and ahead of her, so she is running at the full stop across empty paper; the teal pass shows from behind the ball as the card's one out-of-register moment, and everything sits inside the middle 630px so a square crop keeps all of it. It carries no words: a feed shows them at a third of the size, and the app prints the page's title and address beside the card anyway. `scripts/brand-assets.mjs` prints it, along with `favicon.ico` and `apple-touch-icon.png`; run it again if the logo or the dark palette changes. **A post's card** (`/og/writing/<slug>.png`) is drawn by the build for every essay, link post and study (`src/lib/essayCard.ts`): the wordmark at header scale, the title in Newsreader 400 at the page's display setting, and one mono line of facts after the two ink squares. The title starts at 96px and steps down (84, 72, 62, 54) until it fits three lines, or four below 84px, with its lines evened out as `text-wrap: balance` does. The letters are read from the site's own typeface files as outlines, so no browser is needed and a post written in Keystatic gets its card on the next deploy. The tab icon (`public/favicon.svg`) is the wordmark's G and its pink full stop on a dark tile, because Nomi's head loses its eye below 32px; the head is the Home Screen icon, where it has room. GRØD and Cats by Post keep their own cards.
 - **Collapsed (≤1000px):** the rail nav becomes a horizontal wrapping row above the streams; the marker slot is hidden and the active item is colored brand instead.
 - **Stream filter (`.stream__filter`):** `All · Essays · Links`, set in `.label` typography (Inter 600 11px uppercase, 0.14em tracking). Lives in the stream head's "Latest first" slot on the three archive views only (`/writing`, `/essays`, `/links`) — the home stream keeps "Latest first". `aria-current="page"` is set, so it is sound for assistive tech, but it is a **deliberate second idiom**, not an oversight to reconcile with the rail: it signals the current view by colour alone — `--color-ink` active, `--color-ink-secondary` default, no marker glyph — where the rail nav rule above holds active and default to the same ink and differs only by marker and hover. Scoped to this control; don't carry it into the rail.
 
@@ -764,3 +734,101 @@ generic layout. Reuse them deliberately; don't invent competing ones.
 - **Don't** add salesy-funnel patterns — pop-ups, urgency, subscribe-walls, growth hacks.
 - **Don't** flatten this into a sterile minimalist portfolio grid with no point of view, and don't go loud or maximalist. Nothing that trades craft or restraint for reach.
 - **Don't** use a colored `border-left`/`border-right` stripe as an accent, or gradient text (`background-clip: text`) — neither belongs in this system or any.
+
+## 7. The notebook
+
+The notebook's own pages are a second system: dark paper, with bone as its
+light twin. `src/layouts/Notebook.astro` and `src/styles/notebook.css` are the
+source of truth, and `tests/notebook.test.ts` pins the rules below. Nothing in
+it reads a token from `global.css`.
+
+**Paper and ink.**
+
+| Token | Dark (default) | Bone (`data-theme="light"`) | Job |
+|---|---|---|---|
+| `--paper` | `#191712` | `#F6F1E6` | The page |
+| `--plate` | `#29261F` | `#E9E3D5` | The ground a screenshot sits on |
+| `--ink` | `#EDE8DC` | `#232019` | Anything read |
+| `--ink-2` | `#BDB8AD` | `#57523F` | Deks, facts |
+| `--ink-3` | `#9A958A` | `#6C6759` | Labels |
+| `--magenta` | `#FF5896` | `#D51D6D` | Drawn things: the logo's full stop, link underlines, "you are here" |
+| `--magenta-text` | `#F06AA6` | `#B82E70` | Words in pink, which must hold 4.5:1 |
+| `--magenta-on-ink` | `#B82E70` | `#F06AA6` | Words in pink on a ground of `--ink`: the other paper's pink |
+| `--teal` | `#63CCAF` | `#16755F` | Outbound marks, quoted sources, the out-of-register ghost |
+
+A page is served dark. Only a stored choice of `light` turns it to bone
+(`src/lib/paper.ts`); the switch is one square in the header showing the paper
+you would switch to. It writes the same `theme` storage key the product pages
+read, so a choice of paper carries to them.
+
+**Type.** Two faces. Newsreader carries anything read or clicked; IBM Plex Mono
+carries facts and capital labels, and nothing else. Every size is one of these,
+and the stylesheet may not set a size any other way:
+
+| Token | Size | Used for |
+|---|---|---|
+| `--t-small` | 17px | Deks in lists, utility links |
+| `--t-body` | 20px (19px on phones) | Reading text, navigation |
+| `--t-lead` | 21 to 25px | Standfirsts, titles in lists, app names |
+| `--t-head` | 27 to 34px | Headings inside an essay, the letter line |
+| `--t-title` | 30 to 46px | Section names, the lead essay |
+| `--t-display` | 42 to 88px | One per page |
+| `--m-label` | 12px | Mono capitals |
+| `--m-fact` | 13px | Mono facts: dates, reading times, sources |
+
+A button's words are a label, so buttons stay in mono capitals.
+
+**Layout.** Every section is the same split on one hairline: a rail of 24% and
+a column of 76% (28/72 below 1024px, one column below 768px). The rail names the
+section and keeps its facts, and sticks while its column scrolls. A page head
+(`.head`) is sized to its words, not the viewport.
+
+**One out-of-register moment per page.** The Riso signature survives as a
+single teal ghost, 0.045em down and right: behind the tagline's full stop on
+the home page and the 404, and behind the end mark of an essay. On Studio the
+moment is the app names themselves (see Studio, below). Nothing else is
+misregistered.
+
+**The logo.** The wordmark (`Wordmark.astro`) sits in the header on every page,
+its letters in `--ink` and its full stop in `--magenta`. Nomi, the dog, appears
+in two places (`Nomi.astro`). On the home masthead's hairline the page prints
+her standing with the ball; a script makes her run in once per visit, run
+round again on a click and wag on a hover. On the 404 page she is larger and
+the ball lies on the line ahead of her: it bounces in first and she chases it,
+slows and stands over it, on every visit, and a click sends them both round
+again. She stays still under reduced motion in both places. Her movement is
+the logo's own points bent at a hip and a knee (`src/lib/nomi/rig.js`), and the
+first frame of her run is the logo's pose exactly.
+
+**Lists.** An essay row is one link. A link post is not: its title goes to the
+source and a teal star is the permalink, as in the feed. A dek longer than
+three lines is cut in a list and shown whole on its page.
+
+**Screenshots and photographs.** Printed straight on a plate: no frame drawn
+round them, no duotone.
+
+**Studio.** The apps index is a poster: one screen under the header, the app
+names as a cloud of large type with a mono category beside each
+(`src/pages/studio.astro`, `src/styles/studio.css`). The names are the one size
+off the scale, `clamp(56px, 8.4vw, 120px)`, because they are the page. They are
+also the page's out-of-register moment: each is printed twice, `--magenta`
+under `--ink`, 0.045em apart, and a hover pushes the pink further off. A proof
+card trails the cursor on a `--teal` plate. Studio has no appearance of its
+own: its paper is the notebook's, and the magenta plate it once defaulted to
+is gone.
+
+**Identity studies.** A study (`template: feature`) keeps the notebook's header
+and footer and takes the stage between them edge to edge
+(`src/styles/feature.css`, the blocks in `src/components/feature/`). It has the
+notebook's two left edges and no centred text: blocks hang from the page edge,
+under the wordmark, and reading text hangs from the column edge, where an
+essay's text sits. A block that sets a key beside its text uses the same 24/76
+split. Its first plate carries the page's one `<h1>` at the display size; every
+other block heading is a section name. The band is the one inversion in a
+piece: a ground of `--ink`, so it is bone on dark paper and dark on bone. A
+study's own colours (swatch chips, specimen strips, a mark's ink) are content
+and do not change with the paper.
+
+**What is edited in Keystatic.** The tagline, the line about me and the byline
+(Homepage); which essay leads the home page ("Start here" on a post) and the
+one-line "Short dek" for lists and standfirsts; everything else as before.

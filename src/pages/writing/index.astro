@@ -1,25 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import Rail from '../../components/Rail.astro';
-import WritingList from '../../components/WritingList.astro';
-import Footer from '../../components/Footer.astro';
-import { newestEssayId, toPostProps } from '../../lib/links';
-
-// Writing — newest first, drafts hidden, latest flagged "New".
-const posts = (await getCollection('writing'))
-  .filter((p) => !p.data.draft)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
-const newestId = newestEssayId(posts);
-const postProps = posts.map((p) => toPostProps(p, newestId));
+import WritingIndex from '../../components/notebook/WritingIndex.astro';
 ---
-<Base title="Writing · Gaspery" description="Every note from the notebook, newest first.">
-  <div class="page">
-    <Rail current="Writing" />
-
-    <main class="main" id="main">
-      <WritingList posts={postProps} showMore={false} filter="all" />
-      <Footer />
-    </main>
-  </div>
-</Base>
+<WritingIndex filter="all" />

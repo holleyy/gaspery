@@ -97,34 +97,33 @@ const inlined = marks
 </section>
 
 <style>
-  .glyphs { padding: 0 0 80px; }
-  .glyphs__standfirst { margin: 20px 0 32px; color: var(--color-ink-secondary); max-width: 56ch; }
+  .glyphs { padding: 0 0 clamp(56px, 6vw, 88px); }
+  .glyphs__standfirst { margin: 20px 0 32px; font-size: var(--t-body); line-height: 1.5; color: var(--ink-2); max-width: var(--measure); }
   .glyphs__strip {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 16px clamp(20px, 3vw, 34px);
     padding: 16px 22px;
-    border-radius: var(--radius-card);
     margin-bottom: 12px;
   }
-  .glyphs__strip--paper { background: var(--specimen-light); color: var(--specimen-light-ink); border: 1px solid var(--color-hairline); }
+  .glyphs__strip--paper { background: var(--specimen-light); color: var(--specimen-light-ink); border: 1px solid var(--rule); }
   /* The ink strip's own background (--specimen-dark, #232019) is a fixed
      specimen token, not a themed one — but the page it sits on IS themed,
-     and in dark mode the page ground (--color-paper, #191712) sits within
-     1.10:1 of that fixed background. Reusing --color-hairline here would not
-     fix that: --color-hairline is itself themed, and its dark-mode value
-     (#39352C) is close enough to #232019 to disappear against it too — the
-     same failure, borrowed from the wrong token. --specimen-dark-hairline is
+     and on dark paper the page ground (--paper, #191712) sits within
+     1.10:1 of that fixed background. Reusing --rule here would not fix
+     that: --rule is itself themed, and on dark paper it is close enough to
+     #232019 to disappear against it too — the same failure, borrowed from
+     the wrong token. --specimen-dark-hairline is
      a fixed edge, blended once against the fixed --specimen-dark background,
      so the strip keeps a visible boundary in both appearances. */
   .glyphs__strip--ink { background: var(--specimen-dark); color: var(--specimen-dark-ink); border: 1px solid var(--specimen-dark-hairline); }
   .glyphs__context {
-    font-family: var(--font-mono);
-    font-weight: 600; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-    opacity: 0.6; min-width: 118px;
+    font-family: var(--mono);
+    font-weight: 500; font-size: var(--m-label); letter-spacing: 0.08em; text-transform: uppercase;
+    opacity: 0.7; min-width: 132px;
   }
-  .glyphs__state { display: inline-flex; align-items: center; gap: 9px; font-size: 13px; }
+  .glyphs__state { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: var(--m-fact); }
   /* `height: auto`, not a second hardcoded number: these SVGs carry no
      width/height attributes, only a viewBox (GRØD's menu-bar marks are
      28x22), so setting width alone and letting height follow the intrinsic
@@ -133,7 +132,7 @@ const inlined = marks
      component knowing its aspect ratio. At the default 28px this renders
      pixel-identical to the old fixed 28x22. */
   /* Size the WRAPPER, and let the SVG fill it — do not size the SVG directly.
-     global.css sets `img, svg { max-width: 100% }` sitewide. An injected SVG
+     A sitewide `img, svg { max-width: 100% }` is one rule away. An injected SVG
      carries only a viewBox, so with an unsized wrapper that 100% resolves
      against a zero-width box and clamps the mark to 0x0 — invisible — no
      matter what `width` this rule asks for. That shipped: every mark in this
@@ -153,5 +152,5 @@ const inlined = marks
      production asset ships with no baked corner radius, and this strip is a
      size comparison, not a Home Screen mockup. */
   .glyphs__mark--raster img { width: var(--glyph-mark-size, 28px); height: var(--glyph-mark-size, 28px); display: block; }
-  .glyphs__note { margin-top: 14px; font-size: 13px; color: var(--color-ink-secondary); }
+  .glyphs__note { margin-top: 14px; font-family: var(--mono); font-size: var(--m-fact); line-height: 1.55; color: var(--ink-2); }
 </style>
