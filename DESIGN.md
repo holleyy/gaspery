@@ -791,11 +791,11 @@ misregistered.
 
 **The logo.** The wordmark (`Wordmark.astro`) sits in the header on every page,
 its letters in `--ink` and its full stop in `--magenta`. Nomi, the dog, appears
-once, on the home masthead's hairline (`Nomi.astro`). The page prints him
-standing; a script makes him run in once per visit, run round again on a click
-and wag on a hover, and he stays still under reduced motion. His movement is
+once, on the home masthead's hairline (`Nomi.astro`). The page prints her
+standing; a script makes her run in once per visit, run round again on a click
+and wag on a hover, and she stays still under reduced motion. Her movement is
 the logo's own points bent at a hip and a knee (`src/lib/nomi/rig.js`), and the
-first frame of his run is the logo's pose exactly.
+first frame of her run is the logo's pose exactly.
 
 **Lists.** An essay row is one link. A link post is not: its title goes to the
 source and a teal star is the permalink, as in the feed. A dek longer than

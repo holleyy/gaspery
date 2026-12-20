@@ -44,7 +44,7 @@ src/
     links.ts          # the only module that knows what makes a `writing` entry a link post
     notebook.ts       # list rows, the lead essay, newer and older, dates
     paper.ts          # which paper a notebook page is on (dark or bone)
-    nomi/             # the logo's dog: the rig and his arrival on the home page
+    nomi/             # the logo's dog: the rig and her arrival on the home page
     bskyPulse.ts      # latest-post fetch for the Bluesky pulse (not placed in the notebook yet)
     appStatus.ts      # app status-pill helpers
     inlineMarkdoc.ts  # inline Markdoc render helper (Now-panel entries)

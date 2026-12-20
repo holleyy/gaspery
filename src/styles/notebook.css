@@ -406,8 +406,8 @@ section[id] { scroll-margin-top: 64px; }
   overflow: hidden;
   pointer-events: none;
 }
-/* Printed standing at the right-hand end. With JavaScript he is hidden until
-   his script has placed him, so he never flashes there before running in. */
+/* Printed standing at the right-hand end. With JavaScript she is hidden until
+   her script has placed her, so she never flashes there before running in. */
 .nomi-actor {
   position: absolute;
   right: 0;

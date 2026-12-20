@@ -305,12 +305,12 @@ test('the first frame of the run is the logo, exactly', () => {
 
 test('Nomi is printed standing, and only moves for readers who want motion', () => {
   const component = read('src/components/notebook/Nomi.astro');
-  // Drawn at build time, so he is there without JavaScript.
+  // Drawn at build time, so she is there without JavaScript.
   assert.match(component, /Nomi\.pose\(Nomi\.STAND\)/);
   assert.match(component, /aria-hidden="true"/);
   const scene = read('src/lib/nomi/arrive.js');
   assert.match(scene, /prefers-reduced-motion: reduce/);
   assert.match(scene, /if \(still\) \{ rest\(\); return; \}/);
-  // Once per visit: after the first arrival he is simply there.
+  // Once per visit: after the first arrival she is simply there.
   assert.match(scene, /if \(seen\(\)\) rest\(\); else run\(\);/);
 });

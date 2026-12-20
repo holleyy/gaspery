@@ -2,10 +2,10 @@
 /* Home: Nomi runs in from behind the rail, slows to a walk and stands on the
    masthead's hairline.
 
-   Once per visit: after the first arrival in a tab he is simply there, so
-   coming back to the home page is not a show every time. A click sends him
-   round again and a hover wags his tail. He stands still for anyone who has
-   asked for reduced motion. The page prints him standing at build time
+   Once per visit: after the first arrival in a tab she is simply there, so
+   coming back to the home page is not a show every time. A click sends her
+   round again and a hover wags her tail. She stands still for anyone who has
+   asked for reduced motion. The page prints her standing at build time
    (Nomi.astro), so this only ever adds movement to a dog that is already
    drawn. */
 import { Nomi as N } from './rig.js';
@@ -31,7 +31,7 @@ function seen() {
   try { return sessionStorage.getItem(SEEN) === '1'; } catch (e) { return false; }
 }
 function remember() {
-  try { sessionStorage.setItem(SEEN, '1'); } catch (e) { /* private mode: he runs in again next time */ }
+  try { sessionStorage.setItem(SEEN, '1'); } catch (e) { /* private mode: she runs in again next time */ }
 }
 
 export function arrive(stage) {
@@ -42,8 +42,8 @@ export function arrive(stage) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let busy = false;
 
-  /* The stylesheet stands him at the right-hand end; from here on this
-     script places him, measured from the left. */
+  /* The stylesheet stands her at the right-hand end; from here on this
+     script places her, measured from the left. */
   stage.classList.add('is-live');
   const place = (x) => { actor.style.transform = `translateX(${x.toFixed(1)}px)`; };
   const rest = () => { place(stage.clientWidth - actor.offsetWidth); m.draw(N.STAND); actor.style.visibility = 'visible'; };
