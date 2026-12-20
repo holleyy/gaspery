@@ -1,15 +1,17 @@
 ---
 import Notebook from '../layouts/Notebook.astro';
+import Nomi from '../components/notebook/Nomi.astro';
 
 /* The whole audience arrives by link, so a mangled or stale one lands here.
-   The page is a blank leaf in the notebook: one quiet joke, two ways back.
-   Astro serves this with a real 404 status. */
+   The page is a blank leaf in the notebook: one quiet joke, two ways back,
+   and Nomi chasing her ball along the bottom of it, which is the only thing
+   on the leaf. Astro serves this with a real 404 status. */
 ---
 <Notebook
   title="Blank page · Gaspery"
   description="Nothing is printed at this address."
 >
-  <div class="split head">
+  <div class="split head lost">
     <div class="rail">
       <p class="label">Nothing printed at this address</p>
     </div>
@@ -21,5 +23,6 @@ import Notebook from '../layouts/Notebook.astro';
         <a class="more" href="/writing">The writing archive &rarr;</a>
       </nav>
     </div>
+    <Nomi chase />
   </div>
 </Notebook>

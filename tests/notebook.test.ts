@@ -312,5 +312,32 @@ test('Nomi is printed standing, and only moves for readers who want motion', () 
   assert.match(scene, /prefers-reduced-motion: reduce/);
   assert.match(scene, /if \(still\) \{ rest\(\); return; \}/);
   // Once per visit: after the first arrival she is simply there.
-  assert.match(scene, /if \(seen\(\)\) rest\(\); else run\(\);/);
+  assert.match(scene, /if \(once && seen\(\)\) rest\(\); else run\(\);/);
+  // Pointing at her starts a wag; a click has to be able to cut it short.
+  assert.match(scene, /if \(stopWag\) \{ stopWag\(\); stopWag = null; busy = false; \}/);
+});
+
+test('on the 404 Nomi chases the ball, and both are printed at rest', () => {
+  const page = read('src/pages/404.astro');
+  assert.match(page, /<Nomi chase \/>/);
+  assert.match(page, /class="split head lost"/);
+  const component = read('src/components/notebook/Nomi.astro');
+  // The ball is on the line ahead of her, so she does not carry one.
+  assert.match(component, /\{!chase && <circle class="mark-stop" data-n="mouth"/);
+  assert.match(component, /\{chase && <i class="nomi-ball"><\/i>\}/);
+  assert.match(component, /if \(stage\.hasAttribute\('data-chase'\)\) chase\(stage\); else arrive\(stage\);/);
+  const scene = read('src/lib/nomi/arrive.js');
+  const chase = scene.slice(scene.indexOf('export function chase'));
+  // Every visit, without touching the home page's once-per-visit memory.
+  assert.match(chase, /once: false/);
+  assert.match(scene, /if \(once\) remember\(\);/);
+  // The ball is only ever moved as an offset from where the stylesheet rests it,
+  // so the page reads right with no script and under reduced motion.
+  assert.match(chase, /ball\.style\.transform = `translate\(/);
+  const rules = css.slice(css.indexOf('/* 404: the chase.'), css.indexOf('.js .nomi-ball'));
+  assert.match(rules, /\.nomi-ball \{[^}]*right: calc\(var\(--chase-h\) \* 0\.14\)/);
+  assert.match(rules, /\.nomi-stage--chase \.nomi-actor \{ right: calc\(var\(--chase-h\) \* 0\.42\); \}/);
+  assert.match(rules, /background: var\(--magenta\)/);
+  assert.match(rules, /0 var\(--teal\)/);
+  assert.match(css, /\.js \.nomi-ball \{ visibility: hidden; \}/);
 });

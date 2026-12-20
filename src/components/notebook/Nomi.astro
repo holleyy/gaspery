@@ -1,13 +1,17 @@
 ---
-/* Nomi, the dog from the logo, on the home masthead's hairline. Printed
-   standing at build time, so she is there without JavaScript and for anyone
-   who has asked for reduced motion; the script only makes her arrive.
+/* Nomi, the dog from the logo. On the home masthead's hairline she carries
+   the ball; with `chase`, on the 404 page, the ball lies ahead of her on the
+   line and she runs in after it. Printed standing at build time, so she is
+   there without JavaScript and for anyone who has asked for reduced motion;
+   the script only makes her arrive.
    Decorative: the wordmark in the header already names the site. */
 import { Nomi } from '../../lib/nomi/rig.js';
 
+interface Props { chase?: boolean }
+const { chase = false } = Astro.props;
 const stand = Nomi.pose(Nomi.STAND);
 ---
-<div class="nomi-stage" aria-hidden="true">
+<div class:list={['nomi-stage', chase && 'nomi-stage--chase']} data-chase={chase ? '' : undefined} aria-hidden="true">
   <div class="nomi-actor">
     <svg viewBox="380 196 800 458.8" focusable="false">
       <g data-n="root" transform={`translate(0 ${stand.y.toFixed(2)}) rotate(${stand.pitch.toFixed(2)} 780 380)`}>
@@ -17,14 +21,17 @@ const stand = Nomi.pose(Nomi.STAND);
           <ellipse cx="802.5" cy="403" rx="39.5" ry="23.5" transform="rotate(-32 802.5 403)" />
           <ellipse cx="862" cy="356" rx="21" ry="14.5" transform="rotate(-30 862 356)" />
         </g>
-        <circle class="mark-stop" data-n="mouth" cx={stand.ball[0].toFixed(1)} cy={stand.ball[1].toFixed(1)} r="38" />
+        {!chase && <circle class="mark-stop" data-n="mouth" cx={stand.ball[0].toFixed(1)} cy={stand.ball[1].toFixed(1)} r="38" />}
       </g>
     </svg>
   </div>
+  {chase && <i class="nomi-ball"></i>}
 </div>
 
 <script>
-  import { arrive } from '../../lib/nomi/arrive.js';
+  import { arrive, chase } from '../../lib/nomi/arrive.js';
 
-  document.querySelectorAll<HTMLElement>('.nomi-stage').forEach((stage) => arrive(stage));
+  document.querySelectorAll<HTMLElement>('.nomi-stage').forEach((stage) => {
+    if (stage.hasAttribute('data-chase')) chase(stage); else arrive(stage);
+  });
 </script>

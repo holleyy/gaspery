@@ -419,6 +419,29 @@ section[id] { scroll-margin-top: 64px; }
 .nomi-stage.is-live .nomi-actor { left: 0; right: auto; will-change: transform; }
 .nomi-actor svg { display: block; width: 100%; height: 100%; pointer-events: auto; cursor: pointer; }
 
+/* 404: the chase. Nomi is larger here than on the home page, and stands a
+   little short of the right end with the ball on the line ahead of her.
+   Everything is sized from the stage's height, so it holds at any width;
+   her script (chase in src/lib/nomi/arrive.js) reads these resting places. */
+.lost { position: relative; --chase-h: clamp(64px, 9vw, 128px); }
+.lost .rail, .lost .col { padding-bottom: calc(var(--chase-h) + clamp(40px, 5vw, 72px)); }
+.nomi-stage.nomi-stage--chase { height: var(--chase-h); }
+.nomi-stage--chase .nomi-actor { right: calc(var(--chase-h) * 0.42); }
+/* The ball is the logo's full stop at her scale, lifted by the teal pass
+   that shows from behind it. */
+.nomi-ball {
+  position: absolute;
+  right: calc(var(--chase-h) * 0.14);
+  bottom: calc(var(--chase-h) * 0.03);
+  height: 16.6%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--magenta);
+  box-shadow: calc(var(--chase-h) * 0.03) calc(var(--chase-h) * 0.03) 0 var(--teal);
+  will-change: transform;
+}
+.js .nomi-ball { visibility: hidden; }
+
 /* Lead essay */
 .lead__facts {
   margin-top: 12px;
@@ -921,6 +944,7 @@ a.app:hover .app__name { transform: translateX(4px); }
   .masthead .rail { padding-top: 20px; padding-bottom: 84px; }
   .about__line { max-width: 30ch; }
   .nomi-stage { left: 0; height: 52px; }
+  .lost .col { padding-bottom: calc(var(--chase-h) + 36px); }
 
   .lead__facts { flex-direction: row; flex-wrap: wrap; gap: 0 20px; }
 

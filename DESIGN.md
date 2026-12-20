@@ -791,9 +791,12 @@ misregistered.
 
 **The logo.** The wordmark (`Wordmark.astro`) sits in the header on every page,
 its letters in `--ink` and its full stop in `--magenta`. Nomi, the dog, appears
-once, on the home masthead's hairline (`Nomi.astro`). The page prints her
-standing; a script makes her run in once per visit, run round again on a click
-and wag on a hover, and she stays still under reduced motion. Her movement is
+in two places (`Nomi.astro`). On the home masthead's hairline the page prints
+her standing with the ball; a script makes her run in once per visit, run
+round again on a click and wag on a hover. On the 404 page she is larger and
+the ball lies on the line ahead of her: it bounces in first and she chases it,
+slows and stands over it, on every visit, and a click sends them both round
+again. She stays still under reduced motion in both places. Her movement is
 the logo's own points bent at a hip and a knee (`src/lib/nomi/rig.js`), and the
 first frame of her run is the logo's pose exactly.
 
