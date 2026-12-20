@@ -68,7 +68,10 @@ const WORDS_PER_MINUTE = 230;
     schema demanded it an essay saved without one froze every deploy. A link
     post gets undefined — it shows its source's domain instead. */
 export function readingTimeOf(entry: { data: LinkFields & { readingTime?: string }; body?: string }): string | undefined {
-  if (entry.data.readingTime) return entry.data.readingTime;
+  /* Set by hand. A bare number is minutes: the field is free text, and "1"
+     saved there used to print as a lone 1 beside the date. */
+  const byHand = entry.data.readingTime?.trim();
+  if (byHand) return /^\d+$/.test(byHand) ? `${byHand} min` : byHand;
   if (isLink(entry.data)) return undefined;
   const words = (entry.body ?? '')
     .replace(/\{%[\s\S]*?%\}/g, ' ') // Markdoc tags, attributes and all

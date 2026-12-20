@@ -812,7 +812,9 @@ a.app:hover .app__name { transform: translateX(4px); }
   text-wrap: balance;
 }
 .shot { background: var(--plate); padding: clamp(14px, 3%, 40px); max-width: 980px; }
-.shot img { width: 100%; }
+/* Never larger than the file, and a portrait phone is capped in height
+   and stands in the middle of its plate. */
+.shot img { width: auto; max-width: 100%; max-height: min(78vh, 720px); margin: 0 auto; }
 /* No screenshot yet: an honest, smaller plate that says so. */
 .shot--empty {
   max-width: 560px;

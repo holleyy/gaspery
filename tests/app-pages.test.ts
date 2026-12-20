@@ -42,7 +42,7 @@ test('every quiet-page shot sits where Keystatic would put it, has alt text, and
 
 test('imageSize reads the dimensions the site states on <img>', () => {
   assert.deepEqual(imageSize('/shots/grod/briefing.webp'), { width: 1840, height: 1242 });
-  assert.deepEqual(imageSize('/shots/skal/proof.png'), { width: 1084, height: 758 });
+  assert.deepEqual(imageSize('/shots/skal/proof.webp'), { width: 1084, height: 758 });
   assert.equal(imageSize('/shots/nope/missing.webp'), undefined);
 });
 
@@ -55,6 +55,10 @@ test('an app page prints a real shot flat and keeps the placeholder otherwise', 
   // Dimensions come from the file, never hand-typed, for both bodies.
   assert.match(route, /\{\.\.\.sized\(spread\.image\)\}/);
   assert.match(route, /\{\.\.\.sized\(shot\)\}/);
+  // A quiet page with no shot of its own prints the app's proof, with an
+  // alt that names the app; the placeholder is for an app with no picture.
+  assert.match(route, /const shot = page\.data\.shot \?\? app\.data\.proof;/);
+  assert.match(route, /`Screenshot of \$\{app\.data\.name\}`/);
   // An orphaned page still stops the build with both file names.
   assert.match(route, /has no matching apps\/\$\{page\.id\}\.yaml/);
 });

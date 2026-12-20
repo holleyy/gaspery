@@ -31,7 +31,11 @@ const { Content } = await render(page);
    two and a screenshot if it helps. */
 const editorial = page.data.template === 'editorial';
 const spreads = page.data.spreads ?? [];
-const shot = page.data.shot;
+/* The quiet page's one screenshot. A page with none of its own shows the
+   app's proof (the screenshot the home page and Studio already print), so
+   the placeholder is only for an app with no picture at all. */
+const shot = page.data.shot ?? app.data.proof;
+const shotAlt = page.data.shot ? (page.data.alt ?? '') : `Screenshot of ${app.data.name}`;
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 /* Dimensions are stated on every <img> so the page never reflows as a shot
    lands; read from the file at build time rather than hand-typed. */
@@ -80,7 +84,7 @@ const sized = (src: string) => imageSize(src) ?? { width: undefined, height: und
         <div class="app-lede"><Content /></div>
         {shot ? (
           <figure class="shot">
-            <img src={shot} alt={page.data.alt ?? ''} {...sized(shot)} loading="lazy" decoding="async" />
+            <img src={shot} alt={shotAlt} {...sized(shot)} loading="lazy" decoding="async" />
           </figure>
         ) : (
           <div class="shot shot--empty"><span class="label">Screenshot coming soon</span></div>

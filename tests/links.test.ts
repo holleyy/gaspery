@@ -79,6 +79,15 @@ test('readingTimeOf keeps a reading time set by hand', () => {
   assert.equal(readingTimeOf({ data: { readingTime: '7 min' }, body: 'word '.repeat(2000) }), '7 min');
 });
 
+test('readingTimeOf reads a bare number set by hand as minutes', () => {
+  // The field is free text in Keystatic; "1" used to print as a lone 1.
+  assert.equal(readingTimeOf({ data: { readingTime: '1' }, body: '' }), '1 min');
+  assert.equal(readingTimeOf({ data: { readingTime: ' 12 ' }, body: '' }), '12 min');
+  // Anything else set by hand is shown as written.
+  assert.equal(readingTimeOf({ data: { readingTime: 'A quick one' }, body: '' }), 'A quick one');
+  assert.equal(readingTimeOf({ data: { readingTime: '   ' }, body: 'word '.repeat(612) }), '3 min');
+});
+
 test('readingTimeOf counts an essay saved without one from its body, at 230 words a minute', () => {
   assert.equal(readingTimeOf({ data: {}, body: 'word '.repeat(1397) }), '6 min');
   assert.equal(readingTimeOf({ data: {}, body: 'word '.repeat(612) }), '3 min');
