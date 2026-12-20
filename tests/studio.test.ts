@@ -3,46 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 // `.ts` is required here: Node's native type stripping runs this file
 // directly and ESM needs the extension. Astro files import extensionless.
-import {
-  STUDIO_STORAGE_KEY,
-  isStudioAppearance,
-  readStudioAppearance,
-  categoryFor,
-} from '../src/lib/studio.ts';
+import { categoryFor } from '../src/lib/studio.ts';
 
 const read = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
-
-test('STUDIO_STORAGE_KEY is its own key, not the site-wide theme key', () => {
-  // The studio switch must never write the site-wide preference: picking
-  // "dark" on /studio changes this page only.
-  assert.equal(STUDIO_STORAGE_KEY, 'studio');
-  assert.notEqual(STUDIO_STORAGE_KEY, 'theme');
-});
-
-test('isStudioAppearance accepts exactly the three states', () => {
-  assert.equal(isStudioAppearance('plate'), true);
-  assert.equal(isStudioAppearance('light'), true);
-  assert.equal(isStudioAppearance('dark'), true);
-  assert.equal(isStudioAppearance('system'), false);
-  assert.equal(isStudioAppearance('Plate'), false);
-  assert.equal(isStudioAppearance(''), false);
-  assert.equal(isStudioAppearance(null), false);
-  assert.equal(isStudioAppearance(undefined), false);
-  assert.equal(isStudioAppearance(0), false);
-});
-
-test('readStudioAppearance normalises anything unrecognised to plate', () => {
-  // Storage is user-writable; a corrupt value must degrade to the bold
-  // default, not throw.
-  assert.equal(readStudioAppearance('plate'), 'plate');
-  assert.equal(readStudioAppearance('light'), 'light');
-  assert.equal(readStudioAppearance('dark'), 'dark');
-  assert.equal(readStudioAppearance('system'), 'plate');
-  assert.equal(readStudioAppearance('aubergine'), 'plate');
-  assert.equal(readStudioAppearance(null), 'plate');
-  assert.equal(readStudioAppearance(undefined), 'plate');
-  assert.equal(readStudioAppearance(42), 'plate');
-});
 
 test('categoryFor derives the platform from meta and Soon from status', () => {
   assert.equal(categoryFor({ meta: 'macOS · SwiftUI', status: 'dev' }), 'Mac');
@@ -103,156 +66,77 @@ test('every proof sits where Keystatic would put it, and the file exists', () =>
 });
 
 const studioCss = read('src/styles/studio.css');
-const globalCss = read('src/styles/global.css');
+const notebookCss = read('src/styles/notebook.css');
+const studioPage = read('src/pages/studio.astro');
 
-/** Custom-property declarations in the rule starting at `selector`.
-    Assumes no nested braces inside the block. */
-function tokensIn(source: string, selector: string): Record<string, string> {
-  const start = source.indexOf(selector);
-  assert.notEqual(start, -1, `selector not found: ${selector}`);
-  const open = source.indexOf('{', start);
-  const close = source.indexOf('}', open);
-  return Object.fromEntries(
-    [...source.slice(open + 1, close).matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, n, v]) => [n, v.trim()])
-  );
-}
+/* Studio on the notebook layout */
 
-const PLATE = ":root:has(.studio-page):not([data-studio='light']):not([data-studio='dark'])";
-
-test('the plate block redeclares every token the dark block declares', () => {
-  // The plate wins over the OS dark palette by specificity, token by
-  // token. Any token it leaves out would leak the dark value through on a
-  // dark OS, so the two blocks must cover the same keys.
-  const plate = tokensIn(studioCss, PLATE);
-  const dark = tokensIn(globalCss, ":root[data-theme='dark']");
-  const colourKeys = Object.keys(plate).filter((k) => k.startsWith('--color-')).sort();
-  assert.deepEqual(colourKeys, Object.keys(dark).sort());
+test('Studio is a notebook page: the site header, paper switch and footer are its own', () => {
+  assert.match(studioPage, /layouts\/Notebook\.astro/);
+  assert.match(studioPage, /<Notebook title="Studio · Gaspery"[^>]*current="Studio"/);
+  assert.doesNotMatch(studioPage, /layouts\/Base\.astro/);
+  // No header, navigation, colophon or imprint of its own: the layout
+  // carries one of each, and a second would print the facts twice.
+  assert.doesNotMatch(studioPage, /<header|<nav|<footer|Imprint|sidebar/);
+  assert.doesNotMatch(studioPage, /<main\b/, 'the layout owns the page’s one <main>');
 });
 
-test('the plate ground is brand-strong and its type is paper, for 5.09:1', () => {
-  const plate = tokensIn(studioCss, PLATE);
-  const light = tokensIn(globalCss, ':root {');
-  assert.equal(plate['--color-paper'].toUpperCase(), light['--color-brand-strong'].toUpperCase());
-  assert.equal(plate['--color-ink'].toUpperCase(), light['--color-paper'].toUpperCase());
-  // No dimmed small text on the plate: secondary is full paper too.
-  assert.equal(plate['--color-ink-secondary'].toUpperCase(), light['--color-paper'].toUpperCase());
-  assert.match(studioCss, new RegExp(`${PLATE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{[^}]*color-scheme:\\s*light`));
+test('Studio keeps no appearance of its own', () => {
+  // It had a three-dot switch with a magenta plate and its own storage key.
+  // The paper is the notebook's now, so nothing here may read or write one.
+  assert.doesNotMatch(studioPage, /localStorage|dataset\.(studio|theme)|<script is:inline>/);
+  assert.doesNotMatch(studioCss, /data-studio|data-theme|prefers-color-scheme/);
+  assert.doesNotMatch(read('src/lib/studio.ts'), /STORAGE_KEY|Appearance/);
 });
 
-test('the page-local ghost and plate inks are defined in all three states', () => {
-  const plate = tokensIn(studioCss, PLATE);
-  assert.equal(plate['--studio-ghost'], '#232019');
-  assert.equal(plate['--studio-plate'], '#232019');
-  assert.equal(plate['--studio-blend'], 'multiply');
-  // Light and dark resolve to the site's own inks, and the blend flips for
-  // dark both ways it can be reached, guarded against an explicit light.
-  const base = tokensIn(studioCss, ':root {');
-  assert.equal(base['--studio-ghost'], 'var(--color-brand)');
-  assert.equal(base['--studio-plate'], 'var(--color-teal)');
-  assert.equal(base['--studio-blend'], 'multiply');
-  assert.equal(tokensIn(studioCss, ":root:not([data-theme='light'])")['--studio-blend'], 'screen');
-  assert.equal(tokensIn(studioCss, ":root[data-theme='dark']")['--studio-blend'], 'screen');
-});
-
-test('the accessibility gate drops every studio blend effect', () => {
-  const gateStart = studioCss.indexOf('@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)');
-  assert.notEqual(gateStart, -1, 'no accessibility gate in studio.css');
-  const gate = studioCss.slice(gateStart, studioCss.indexOf('\n}\n', gateStart));
-  // The ghosts drop out, and the proof loses its plate (a drop-shadow of the
-  // card, so it is a filter, not an element).
-  assert.match(gate, /\.studio-name__ghost,\s*\.studio-wm__ghost\s*\{[^}]*display:\s*none/);
-  assert.match(gate, /\.studio-card\s*\{[^}]*filter:\s*none/);
-});
-
-test('selection is readable on the plate', () => {
-  // global.css paints ::selection brand-strong on paper; on the plate both
-  // resolve to paper, so the page pins the black ink under paper, and only
-  // on the plate: light and dark keep the site's own rule.
-  const escaped = PLATE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const rule = studioCss.match(new RegExp(`${escaped} ::selection\\s*\\{([^}]*)\\}`));
-  assert.ok(rule, 'no plate-scoped ::selection rule');
-  assert.match(rule[1], /background:\s*var\(--studio-ghost\)/);
-  assert.match(rule[1], /color:\s*var\(--color-ink\)/);
-  assert.doesNotMatch(studioCss, /\.studio-page ::selection/);
-});
-
-test('the nav, not the switch, carries the push to the right edge', () => {
-  // StudioSwitch.astro's scoped style resets the switch's margin, so a
-  // margin-left: auto on the switch never wins. The nav has no competing
-  // margin, so the push lives there.
-  assert.match(studioCss, /\.studio-top \.studio-nav\s*\{[^}]*margin-left:\s*auto/);
-  assert.doesNotMatch(studioCss, /\.studio-top \.studio-switch\s*\{[^}]*margin-left/);
-});
-
-test('no em dashes in the studio stylesheet', () => {
-  assert.doesNotMatch(studioCss, /—/);
-});
-
-const studioSwitch = read('src/components/StudioSwitch.astro');
-
-test('the switch is three radios named studio, plate first, rendered hidden', () => {
-  assert.match(studioSwitch, /<fieldset class="studio-switch" hidden>/);
-  const values = [...studioSwitch.matchAll(/<input type="radio" name="studio" value="(\w+)"/g)].map((m) => m[1]);
-  assert.deepEqual(values, ['plate', 'light', 'dark']);
-  // Never the site-wide name `theme`, so it can never form one native
-  // group with another appearance control.
-  assert.doesNotMatch(studioSwitch, /name="theme"/);
-});
-
-test("the switch's display rule is scoped to :not([hidden])", () => {
-  // The UA sheet implements `hidden` as display:none at user-agent origin;
-  // an unscoped author `display` beats it regardless of specificity.
-  assert.match(studioSwitch, /\.studio-switch:not\(\[hidden\]\)\s*\{[^}]*display:/);
-  assert.doesNotMatch(studioSwitch, /\.studio-switch\s*\{[^}]*display:/);
-});
-
-test('the switch writes the studio key, never the site-wide theme key', () => {
-  assert.match(studioSwitch, /STUDIO_STORAGE_KEY/);
-  assert.doesNotMatch(studioSwitch, /localStorage\.\w+\(\s*['"]theme['"]/);
-});
-
-test('the switch theme-color literals match the real tokens', () => {
-  const light = tokensIn(globalCss, ':root {');
-  const dark = tokensIn(globalCss, ":root[data-theme='dark']");
-  const plate = tokensIn(studioCss, PLATE);
-  for (const hex of [light['--color-paper'], dark['--color-paper'], plate['--color-paper']]) {
-    assert.ok(studioSwitch.includes(hex), `StudioSwitch.astro is missing the literal ${hex}`);
+test('the stylesheet reads the notebook’s tokens, never the Riso ones', () => {
+  const rules = studioCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(rules, /var\(--color-|var\(--font-|var\(--text-|var\(--radius-|var\(--margin|var\(--page-max/);
+  for (const [, token] of rules.matchAll(/var\((--[a-z0-9-]+)/g)) {
+    assert.match(notebookCss, new RegExp(`${token}:`), `${token} is not a notebook token`);
   }
 });
 
-const studioPage = read('src/pages/studio.astro');
-
-test('the pre-paint script is inline and reads the same key the module exports', () => {
-  assert.match(studioPage, /<script is:inline>/);
-  const match = studioPage.match(/localStorage\.getItem\(\s*['"]([^'"]+)['"]\s*\)/);
-  assert.ok(match, 'studio.astro does not read localStorage in its inline script');
-  assert.equal(match[1], STUDIO_STORAGE_KEY);
-});
-
-test('the page mounts the studio switch once and never the theme toggle', () => {
-  assert.equal((studioPage.match(/<StudioSwitch \/>/g) ?? []).length, 1);
-  assert.doesNotMatch(studioPage, /ThemeToggle/);
-});
-
-test('the page is built on Base without the rail, in the mono face', () => {
-  assert.doesNotMatch(studioPage, /import Rail/);
-  assert.match(studioPage, /<Base[^>]*\smono\b/);
-  assert.match(studioPage, /title="Studio · Gaspery"/);
+test('the app names are the one size off the scale; everything else is on it', () => {
+  const rules = studioCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  const sizes = [...rules.matchAll(/([^{}]+)\{[^{}]*?font-size:\s*([^;}]+)[;}]/g)].map((m) => [m[1].trim(), m[2].trim()]);
+  const poster = sizes.filter(([, size]) => !/^var\(--(t|m)-[a-z]+\)$/.test(size));
+  // Once at full width and once in the collapse, both on the cloud.
+  assert.equal(poster.length, 2);
+  for (const [selector, size] of poster) {
+    assert.match(selector, /\.studio-cloud$/, `${selector} sets ${size}, off the scale`);
+    assert.match(size, /^clamp\(/);
+  }
+  for (const [, family] of rules.matchAll(/font-family:\s*([^;}]+)[;}]/g)) {
+    assert.match(family.trim(), /^var\(--(serif|mono)\)$/);
+  }
 });
 
 test('every name is printed twice with a decorative ghost, and the ghost never carries a heading', () => {
   assert.match(studioPage, /class="studio-name__ghost" aria-hidden="true"/);
   assert.match(studioPage, /class="studio-name__ink"/);
   assert.match(studioPage, /<h1 class="sr-only">Apps<\/h1>/);
+  // The ghost is the logo's pink under the ink: a second impression, drawn.
+  assert.match(studioCss, /\.studio-name__ghost\s*\{[^}]*color:\s*var\(--magenta\)/);
 });
 
-test('the foot carries the tagline, the Elsewhere links, and the imprint', () => {
-  assert.match(studioPage, /Small software, printed in two inks\./);
-  assert.match(studioPage, /sidebar\.elsewhere\.map/);
-  assert.match(studioPage, /<Imprint \/>/);
+test('the accessibility gate drops the second impression', () => {
+  const gateStart = studioCss.indexOf('@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)');
+  assert.notEqual(gateStart, -1, 'no accessibility gate in studio.css');
+  const gate = studioCss.slice(gateStart, studioCss.indexOf('\n}\n', gateStart));
+  // The ghosts drop out, and the proof loses its plate (a drop-shadow of the
+  // card, so it is a filter, not an element).
+  assert.match(gate, /\.studio-name__ghost\s*\{[^}]*display:\s*none/);
+  assert.match(gate, /\.studio-card\s*\{[^}]*filter:\s*none/);
 });
 
-test('no em dashes in the page', () => {
+test('the page keeps its line, and the category is a label', () => {
+  assert.match(studioPage, /<p class="studio-line">Small software, printed in two inks\.<\/p>/);
+  assert.match(studioPage, /<span class="label studio-cat">\{app\.category\}<\/span>/);
+});
+
+test('no em dashes in the studio stylesheet or the page', () => {
+  assert.doesNotMatch(studioCss, /—/);
   assert.doesNotMatch(studioPage, /—/);
 });
 
@@ -261,53 +145,28 @@ test('the proof image is not lazy: its card is display none until hover', () => 
   assert.match(studioPage, /fetchpriority="low"/);
 });
 
-test('the pre-paint script and the switch use the same three grounds, pinned to the tokens', () => {
-  // Both hardcode hex literals because a script cannot read a custom
-  // property before the element carrying it has painted. This pins them
-  // to the real tokens, as tests/theme.test.ts does for the site toggle.
-  const light = tokensIn(globalCss, ':root {')['--color-paper'];
-  const dark = tokensIn(globalCss, ":root[data-theme='dark']")['--color-paper'];
-  const plate = tokensIn(studioCss, PLATE)['--color-paper'];
-  for (const [name, source] of [['studio.astro', studioPage], ['StudioSwitch.astro', studioSwitch]] as const) {
-    for (const hex of [light, dark, plate]) {
-      assert.ok(source.includes(hex), `${name} is missing the literal ${hex}`);
-    }
-    // Both write the same two attributes, and both clear them for the plate.
-    assert.match(source, /dataset\.studio = /);
-    assert.match(source, /dataset\.theme = /);
-    assert.match(source, /delete root\.dataset\.studio/);
-    assert.match(source, /delete root\.dataset\.theme/);
-  }
-});
-
-test('the page uses the dynamic viewport height and gates motion', () => {
-  assert.match(studioCss, /\.studio-page\s*\{[^}]*min-height:\s*100dvh/);
+test('the page is one screen under the header, and gates motion', () => {
+  // The header's own height, so the footer starts below the fold.
+  const header = notebookCss.match(/\.site-header__inner\s*\{[^}]*min-height:\s*(\d+)px/);
+  assert.ok(header, 'header height not found in notebook.css');
+  const under = Number(header[1]) + 1; // and its hairline
+  assert.match(studioCss, new RegExp(`\\.studio-page\\s*\\{[^}]*min-height:\\s*calc\\(100dvh - ${under}px\\)`));
   assert.match(studioCss, /@media \(prefers-reduced-motion: reduce\)/);
-  assert.doesNotMatch(studioCss, /\.studio-proof__plate\s*\{[^}]*mix-blend-mode/);
-  // The switch's dot transition is killed inside the component's own
-  // scoped style, where it can win; the page-level gate must not claim it.
-  assert.match(studioSwitch, /@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.studio-switch__dot\s*\{[^}]*transition:\s*none/);
-  assert.doesNotMatch(studioCss, /prefers-reduced-motion[^}]*\.studio-switch__dot/);
 });
 
 const parity = read('scripts/verify-parity.sh');
 
-test('the parity gate admits one studio switch in place of the theme toggle', () => {
-  // Original guarantee kept and tightened: every page carries exactly one
-  // appearance control, of either kind. Two of a kind and one of each both
-  // fail, since each is a native radio group.
-  assert.match(parity, /class="studio-switch"/);
-  assert.match(parity, /\$\(\(theme \+ studio\)\) -ne 1/);
-  assert.doesNotMatch(parity, /-gt 1/);
+test('the parity gate counts one appearance control a page', () => {
+  assert.match(parity, /class="theme-toggle"/);
+  assert.match(parity, /"\$theme" -ne 1/);
+  assert.doesNotMatch(parity, /studio-switch/);
 });
 
 test('the proof plate is a hard drop-shadow of the card, so a framed proof keeps its silhouette', () => {
   // A transparent device frame has no rectangle to put a plate behind. A
-  // zero-blur drop-shadow copies the alpha channel in the plate ink instead,
+  // zero-blur drop-shadow copies the alpha channel in the second ink instead,
   // so the offset plate hugs a laptop or a phone the way it hugs a card.
-  assert.match(studioCss, /\.studio-card\s*\{[^}]*filter:\s*drop-shadow\(8px 8px 0 var\(--studio-plate\)\)/);
-  assert.doesNotMatch(studioCss, /studio-proof__plate/);
-  assert.doesNotMatch(studioPage, /studio-proof__plate/);
+  assert.match(studioCss, /\.studio-card\s*\{[^}]*filter:\s*drop-shadow\(8px 8px 0 var\(--teal\)\)/);
   // Image cards are bare: no paper box, no crop. Blank cards keep the paper
   // box, so an app without an upload looks exactly as it did.
   const image = studioCss.match(/\.studio-card--image\s*\{([^}]*)\}/);

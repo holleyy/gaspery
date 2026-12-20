@@ -163,8 +163,8 @@ test('the stylesheet sets every size from the scale, and uses two faces', () => 
 });
 
 test('the notebook layout stands apart from the product pages', () => {
-  // Base.astro and global.css belong to the product pages and Studio, whose
-  // HTML the parity gate holds byte for byte.
+  // Base.astro and global.css belong to the product pages, whose HTML the
+  // parity gate holds byte for byte.
   assert.doesNotMatch(layout, /global\.css|layouts\/Base/);
   assert.doesNotMatch(css, /var\(--color-|var\(--font-|var\(--text-/);
 });
@@ -241,7 +241,7 @@ test('each writing route builds only its own kind of post', () => {
 
 test('every notebook page is on the notebook layout', () => {
   const pages = [
-    'src/pages/index.astro', 'src/pages/now.astro', 'src/pages/404.astro',
+    'src/pages/index.astro', 'src/pages/now.astro', 'src/pages/404.astro', 'src/pages/studio.astro',
     'src/pages/apps/[id].astro', 'src/pages/writing/[id].astro', 'src/pages/writing/[...id].astro',
     'src/components/notebook/WritingIndex.astro', 'src/components/notebook/TextPage.astro',
   ];
@@ -289,9 +289,7 @@ test('the home page words are edited in Keystatic, not in the template', () => {
 });
 
 test('the chrome says Gaspery; only content names Alex', () => {
-  const chrome = [...walk('src/pages'), ...walk('src/layouts'), ...walk('src/components')]
-    // The studio foot is the one colophon left in a template.
-    .filter((f) => !f.endsWith('pages/studio.astro'));
+  const chrome = [...walk('src/pages'), ...walk('src/layouts'), ...walk('src/components')];
   for (const f of chrome) assert.doesNotMatch(read(f), /Alex Holley/, `${f} still names Alex Holley`);
 });
 

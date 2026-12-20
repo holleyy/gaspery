@@ -33,9 +33,10 @@ another host is the pageview counter.
 ```
 src/
   styles/
-    global.css        # the Riso theme: product pages and Studio
+    global.css        # the Riso theme: the product pages
     notebook.css      # the notebook theme: dark paper, bone as its light twin
     feature.css       # the identity studies' stage, on top of notebook.css
+    studio.css        # Studio's poster of app names, on top of notebook.css
   layouts/
     Base.astro        # <html> shell for the Riso pages
     Notebook.astro    # <html> shell, header and footer for the notebook pages

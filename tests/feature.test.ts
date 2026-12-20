@@ -194,11 +194,3 @@ test('a study closes on the notebook footer, which carries the one imprint', () 
   const footer = readFileSync(new URL('../src/components/notebook/SiteFooter.astro', import.meta.url), 'utf8');
   assert.match(footer, /<Imprint \/>/);
 });
-
-test('the studio page draws no rule above its foot', () => {
-  // Its rules live in a stylesheet rather than the page.
-  const studioCss = readFileSync(new URL('../src/styles/studio.css', import.meta.url), 'utf8');
-  const studioFoot = studioCss.match(/\.studio-foot\s*\{([^}]*)\}/);
-  assert.ok(studioFoot, '.studio-foot rule missing');
-  assert.doesNotMatch(studioFoot![1], /border-top/, 'studio.css: end row still draws a rule');
-});

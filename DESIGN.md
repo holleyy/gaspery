@@ -176,9 +176,9 @@ is the concrete companion to [`PRODUCT.md`](PRODUCT.md) (why it looks this way)
 and [`README.md`](README.md) (how the theme runs) — the lookup table for building
 anything new without drifting from what's already shipped.
 
-**Where it applies.** This system now dresses the product sites (GRØD, Skål,
-Afterframe, Cats by Post) and `/studio`. The notebook's own pages (home, the
-writing lists, essays, link posts, identity studies, About, Now, Company, the
+**Where it applies.** This system now dresses the product sites only (GRØD,
+Skål, Afterframe, Cats by Post). The notebook's own pages (home, the writing
+lists, essays, link posts, identity studies, Studio, About, Now, Company, the
 app pages, the 404) are set in the dark notebook design, which has its own
 layout and stylesheet and is described in [section 7](#7-the-notebook). The two
 share no tokens, so a change to one cannot move the other.
@@ -785,8 +785,9 @@ section and keeps its facts, and sticks while its column scrolls. A page head
 
 **One out-of-register moment per page.** The Riso signature survives as a
 single teal ghost, 0.045em down and right: behind the tagline's full stop on
-the home page and the 404, and behind the end mark of an essay. Nothing else
-is misregistered.
+the home page and the 404, and behind the end mark of an essay. On Studio the
+moment is the app names themselves (see Studio, below). Nothing else is
+misregistered.
 
 **The logo.** The wordmark (`Wordmark.astro`) sits in the header on every page,
 its letters in `--ink` and its full stop in `--magenta`. Nomi, the dog, appears
@@ -802,6 +803,16 @@ three lines is cut in a list and shown whole on its page.
 
 **Screenshots and photographs.** Printed straight on a plate: no frame drawn
 round them, no duotone.
+
+**Studio.** The apps index is a poster: one screen under the header, the app
+names as a cloud of large type with a mono category beside each
+(`src/pages/studio.astro`, `src/styles/studio.css`). The names are the one size
+off the scale, `clamp(56px, 8.4vw, 120px)`, because they are the page. They are
+also the page's out-of-register moment: each is printed twice, `--magenta`
+under `--ink`, 0.045em apart, and a hover pushes the pink further off. A proof
+card trails the cursor on a `--teal` plate. Studio has no appearance of its
+own: its paper is the notebook's, and the magenta plate it once defaulted to
+is gone.
 
 **Identity studies.** A study (`template: feature`) keeps the notebook's header
 and footer and takes the stage between them edge to edge
