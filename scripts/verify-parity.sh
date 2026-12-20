@@ -37,8 +37,8 @@ while IFS= read -r f; do
   fi
 done < <(find dist/client -name '*.html' | sort)
 
-# Every page carries exactly one appearance control: the site's theme
-# toggle (ThemeToggle.astro) or, on /studio, the studio switch
+# Every page carries exactly one appearance control: the notebook's paper
+# switch (PaperSwitch.astro) or, on /studio, the studio switch
 # (StudioSwitch.astro). Never two of any kind, and never one of each:
 # each is a native radio group and two mounted controls would fight over
 # which is checked.

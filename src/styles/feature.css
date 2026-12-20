@@ -1,39 +1,30 @@
 /* =====================================================================
-   Feature posts — the art-directed body.
+   Identity studies: the art-directed body.
 
-   A framed takeover: site chrome top and bottom, the post's own world
-   between. Same two inks, same typefaces, a much wider stage and a
-   display scale the reading column never needs.
+   A framed takeover: the notebook's header and footer top and bottom, the
+   study's own world between. Same two inks, same two faces, same type
+   scale as the rest of the notebook (src/styles/notebook.css, which this
+   file sits on top of), on a stage that runs edge to edge.
 
-   The container is full width, so its own text children are constrained
-   to a reading measure here and the block components opt out by being
-   full-bleed. Prose and art direction interleave without the author
-   thinking about it.
+   Two left edges, the notebook's own. Blocks hang from the page edge,
+   under the wordmark. Reading text hangs from the column edge, where an
+   essay's text sits. Nothing is centred.
 
-   This file is read as a string (`?raw`) and inlined by FeatureArticle
-   into a <style set:html> — it is NOT imported through Astro's
-   component-scoped <style>, and there is no <link> to it. See that
-   component's frontmatter for why; the short version is that a normal
-   import lands in the shared route chunk and changes every writing post.
+   Imported by FeatureArticle.astro, which only the study route renders
+   (src/pages/writing/[...id].astro), so these rules reach study pages and
+   no others. None of them are scoped: the `.feature-*` / `.feature__*`
+   prefix is the only thing standing between these selectors and the rest
+   of the page. Treat that prefix as a contract, not a convention.
 
-   That means none of these rules are scoped: everything here is global
-   CSS, and the `.feature-*` / `.feature__*` prefix is the only thing
-   standing between these selectors and the rest of the page's. Treat
-   that prefix as a contract, not a convention — an unprefixed selector
-   added here leaks across the whole page it renders on, shared chrome
-   like <Imprint /> included.
+   Type: every size here and in the blocks (src/components/feature/) is a
+   step of the notebook's scale. tests/notebook.test.ts holds that.
    ===================================================================== */
 
 .feature {
-  --feature-max: 1180px;
-  --feature-pad: clamp(22px, 5vw, 48px);
-  /* Font-invariant on purpose. `ch` resolves against each element's OWN
-     font-size, so one declared measure became a different physical width for
-     every element using it: 767px on 18px prose, 726px on a list, and 1540px
-     on a 34px h2 — wider than the page, so headings never centred and ran
-     full-bleed. 48rem is the prose width that produced (68ch at 18px =
-     767.4px), now shared by every prose element so they align to one edge. */
-  --feature-measure: 48rem;
+  /* The share of the stage the notebook gives its rail. A block that sets
+     a key beside its text uses the same split, so its text lands on the
+     column edge with the prose around it. */
+  --feature-rail: 24%;
 
   /* Specimen grounds, deliberately fixed in both appearances. A Glyphs strip
      depicts somewhere else — a menu bar, a phone wallpaper — so it is content,
@@ -45,133 +36,169 @@
   --specimen-dark: #232019;
   --specimen-dark-ink: #F6F1E6;
   /* The dark specimen strip's own edge. --specimen-dark (#232019) sits only
-     1.10:1 from the dark-mode page ground (#191712) — close enough that an
+     1.10:1 from the dark page ground (#191712) — close enough that an
      unbordered strip loses its edge entirely in that appearance. This has to
-     be its own fixed token, not --color-hairline: that token is themed, and
-     its dark-mode value is itself close to #232019 for the same reason. A
-     translucent light overlay blended against the always-#232019 background
-     stays visibly separate from the page in every appearance. */
+     be its own fixed token, not --rule: that token is themed. A translucent
+     light overlay blended against the always-#232019 background stays
+     visibly separate from the page in every appearance. */
   --specimen-dark-hairline: rgba(246, 241, 230, 0.2);
 }
 
-/* Site chrome — deliberately the same weight as an ordinary post's. */
-.feature__frame {
-  max-width: 680px;
+/* The stage: the page container's width and gutters, so a block's left edge
+   is the header's. */
+.feature-wrap {
+  width: 100%;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 56px 24px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  padding-inline: var(--gutter);
 }
-.feature__back { font-weight: 600; font-size: 14px; color: var(--color-brand-strong); }
-.feature__back:hover { color: var(--color-brand-strong-hover); }
-.feature__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.feature__meta .sep { color: var(--color-hairline); }
-/* Push the theme control to the end of the meta row, the same way the
-   standard article template does. Lives here rather than in a scoped
-   <style> on FeatureArticle.astro: a component's own <style> block still
-   gets bundled into every writing page — feature or not — since Astro
-   registers a component's styles whenever its tag appears in the compiled
-   template, regardless of which runtime branch actually renders it. This
-   file is only ever inlined when a feature post renders — via
-   FeatureArticle.astro's `<style set:html={featureCss}>`, not a <link>;
-   see that file's frontmatter for why — so the rule only reaches pages
-   that need it. */
-.feature__meta > .theme-toggle { margin-left: auto; }
 
-/* The stage. */
-.feature__body { margin-top: 8px; }
+/* The way back and the facts: one row under the header. */
+.feature__frame {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  padding-top: clamp(28px, 3.4vw, 48px);
+}
+.feature__frame .back { margin-top: 0; }
+.feature__facts { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; }
 
-/* Prose between blocks stays at a reading measure; blocks go full-bleed. */
+/* The body is a grid with three named edges: the full bleed, the stage and
+   the column. Blocks take the full bleed and set their own stage inside
+   (.feature-wrap); prose takes the column. The side tracks are the page
+   container's own arithmetic: its gutter, plus half of whatever the window
+   has beyond 1440px. */
+.feature__body {
+  --feature-side: max(var(--gutter), calc(50% - 720px + var(--gutter)));
+  display: grid;
+  grid-template-columns:
+    [full-start] var(--feature-side)
+    [stage-start] minmax(0, 24fr)
+    [col-start] minmax(0, 76fr)
+    [stage-end] var(--feature-side) [full-end];
+}
+.feature__body > * { grid-column: full; min-width: 0; }
+
+/* Prose between blocks: the essay's text, on the essay's edge and measure. */
 .feature__body > p,
 .feature__body > h2,
 .feature__body > h3,
 .feature__body > ul,
 .feature__body > ol,
 .feature__body > blockquote {
-  max-width: var(--feature-measure);
-  margin-inline: auto;
-  padding-inline: var(--feature-pad);
+  grid-column: col-start / stage-end;
+  margin-left: var(--col-pad);
+  max-width: var(--measure);
 }
-/* `auto`, not 0, in the inline positions — the shorthand here overrides the
-   `margin-inline: auto` set above it, and `margin: 0 0 20px` pinned every
-   prose paragraph to x=0 while lists (which have no such override) centred
-   correctly. Prose sat 50px left of every block heading on the page. */
-.feature__body > p { font-size: 18px; line-height: 1.7; margin: 0 auto 20px; }
-/* A list's inline padding carries two things the other prose elements' does
-   not: the page gutter AND the marker column. `list-style-position` is
-   `outside`, so markers paint to the left of the content box — and setting
-   this padding to the bare gutter (which also overrode the UA's 40px list
-   padding) left them nothing to sit in. On a phone the gutter is 22px, so
-   list text aligned correctly with the paragraph above it while the bullets
-   hung at roughly 8px, outboard of every other line on the page and hard
-   against the screen edge. The extra em is the marker's own column, sized so
-   the bullet's left edge lands flush with the prose text edge rather than
-   outboard of it: a bullet's advance measures 23px against this element's
-   17px em, and 1.35em is that advance. Both scale with font-size, so the
-   alignment holds wherever the gutter clamp lands. */
+.feature__body > p,
 .feature__body > ul,
-.feature__body > ol { padding-inline-start: calc(var(--feature-pad) + 1.35em); }
+.feature__body > ol { font-size: var(--t-body); line-height: 1.62; margin-bottom: 1.05em; }
+.feature__body > p { text-wrap: pretty; }
+.feature__body > ul,
+.feature__body > ol { padding-left: 1.2em; }
+/* Direct children only: the blocks are lists too, and theirs are not prose. */
+.feature__body > :is(ul, ol) > li + li { margin-top: 0.4em; }
+.feature__body > :is(p, ul, ol) strong { font-weight: 600; }
 .feature__body > h2 {
-  font-family: var(--font-serif);
-  font-weight: 800;
-  font-size: clamp(26px, 3vw, 34px);
-  line-height: 1.15;
+  font-size: var(--t-head);
+  font-weight: 400;
+  line-height: 1.16;
   letter-spacing: -0.02em;
-  margin: 48px auto 14px;
+  text-wrap: balance;
+  margin-top: 1.4em;
+  margin-bottom: 0.6em;
 }
-.feature__body > a { color: var(--color-brand-strong); }
+.feature__body > h3 {
+  font-size: var(--t-lead);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  margin-top: 1.2em;
+  margin-bottom: 0.5em;
+}
+.feature__body > p a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--magenta);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+.feature__body > p a:hover { color: var(--magenta-text); }
+/* Prose that closes a section sits clear of the block after it. */
+.feature__body > :is(p, ul, ol):has(+ section) { margin-bottom: clamp(56px, 6vw, 88px); }
 
 /* Shared block furniture. */
-.feature-wrap { max-width: var(--feature-max); margin: 0 auto; padding-inline: var(--feature-pad); }
 .feature-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-family: var(--mono);
+  font-size: var(--m-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-ink-secondary);
+  color: var(--ink-3);
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 24px;
 }
-.feature-eyebrow::before { content: ''; width: 28px; height: 2px; background: currentColor; flex: none; }
+.feature-eyebrow::before { content: ''; width: 28px; height: 1px; background: currentColor; flex: none; }
 .feature-key {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--mono);
+  font-size: var(--m-label);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-ink);
+  color: var(--ink);
   display: block;
 }
-.feature-key b { color: var(--color-ink-secondary); font-weight: 600; }
+.feature-key b { color: var(--ink-3); font-weight: 500; }
+/* A block's heading: a section name, as the notebook sets them. The one
+   plate that carries the page's <h1> takes the display size. */
 .feature-h {
-  font-family: var(--font-serif);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  font-size: clamp(30px, 3.8vw, 56px);
-  line-height: 1.04;
+  font-size: var(--t-title);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  max-width: 22em;
+}
+h1.feature-h {
+  font-size: var(--t-display);
+  line-height: 1;
+  letter-spacing: -0.035em;
 }
 
-/* No rule above the end row: a study's closing section is already a
-   formal ending, and the imprint below draws the foot's one rule. (An
-   essay's end row keeps its bracket of two equal rules; here the frame's
-   rule sat on the padding box and never matched the imprint's anyway.) */
-.feature__end {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  max-width: 680px;
-  margin: 64px auto 0;
-  padding: 24px 24px 0;
+/* After the study: the same closing rows an essay has, on the column edge. */
+.feature__after {
+  margin-left: calc(var(--feature-rail) + var(--col-pad));
+  padding-bottom: var(--section-pad);
 }
-.feature__end a { font-weight: 600; font-size: 14px; color: var(--color-brand-strong); }
-/* The imprint's column: the same 680px / 24px frame as the end row, with
-   the standard article's 96px bottom margin under it. */
-.feature__foot {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 0 24px 96px;
+.feature__after .more { margin-bottom: 20px; }
+
+/* The notebook's rail widens to 28% here; the study's column edge follows. */
+@media (max-width: 1023px) {
+  .feature { --feature-rail: 28%; }
+  .feature__body {
+    grid-template-columns:
+      [full-start] var(--feature-side)
+      [stage-start] minmax(0, 28fr)
+      [col-start] minmax(0, 72fr)
+      [stage-end] var(--feature-side) [full-end];
+  }
+}
+
+@media (max-width: 767px) {
+  .feature__body > p,
+  .feature__body > h2,
+  .feature__body > h3,
+  .feature__body > ul,
+  .feature__body > ol,
+  .feature__body > blockquote {
+    grid-column: stage;
+    margin-left: 0;
+  }
+  .feature__after { margin-left: 0; }
 }

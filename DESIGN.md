@@ -74,27 +74,6 @@ typography:
     fontWeight: 600
     letterSpacing: "0.14em"
     textTransform: "uppercase"
-  featureDisplay:
-    fontFamily: "Merriweather, Georgia, 'Times New Roman', serif"
-    fontSize: "clamp(30px, 3.8vw, 56px)"
-    fontWeight: 800
-    lineHeight: 1.04
-    letterSpacing: "-0.03em"
-    note: "Tops out at the documented display step; the clamp floor is a responsive minimum, not a new step."
-  featureSection:
-    fontFamily: "Merriweather, Georgia, 'Times New Roman', serif"
-    fontSize: "clamp(26px, 3vw, 34px)"
-    fontWeight: 800
-    lineHeight: 1.15
-  featureBody:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    fontSize: "18px"
-    lineHeight: 1.7
-  featureDetail:
-    fontFamily: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    fontSize: "16px"
-    lineHeight: 1.62
-    note: "A Spec section's supporting paragraph — a step below featureBody, so the standfirst above it stays dominant."
   grodPoster:
     fontFamily: "Merriweather, Georgia, 'Times New Roman', serif"
     fontSize: "clamp(64px, 12.5vw, 184px)"
@@ -198,9 +177,9 @@ and [`README.md`](README.md) (how the theme runs) — the lookup table for build
 anything new without drifting from what's already shipped.
 
 **Where it applies.** This system now dresses the product sites (GRØD, Skål,
-Afterframe, Cats by Post), `/studio` and the identity studies. The notebook's
-own pages (home, the writing lists, essays, link posts, About, Now, Company,
-the app pages, the 404) are set in the dark notebook design, which has its own
+Afterframe, Cats by Post) and `/studio`. The notebook's own pages (home, the
+writing lists, essays, link posts, identity studies, About, Now, Company, the
+app pages, the 404) are set in the dark notebook design, which has its own
 layout and stylesheet and is described in [section 7](#7-the-notebook). The two
 share no tokens, so a change to one cannot move the other.
 
@@ -386,25 +365,9 @@ line) · 19/700 serif (nav item) · 18/700 serif (app name) · 14/600 sans ("mor
 links) · 13/600 sans (currently link) · 10/700 sans upper (tag/status pill).
 
 ### The feature format's scale
-The feature format (`.feature`) runs a display
-scale above the reading column's — declared as `featureDisplay` /
-`featureSection` / `featureBody` / `meta` in the frontmatter above, and applied
-only inside `.feature`; every page outside it keeps the `display` / `headline`
-/ `title` / `body` steps unchanged.
-- **Feature Display** (Merriweather 800, `clamp(30px, 3.8vw, 56px)`,
-  line-height 1.04, letter-spacing -0.03em): the format's hero heading. Its
-  ceiling is 56px — the same value as the `display` step above — reached
-  through a clamp rather than a step above it; the clamp floor (30px) is a
-  responsive minimum, not an additional size.
-- **Feature Section** (Merriweather 800, `clamp(26px, 3vw, 34px)`,
-  line-height 1.15): section headings inside a feature body
-  (`.feature__body > h2`) — a genuinely new step, above `headline`'s 22px.
-- **Feature Body** (Inter 400, 18px/1.7): body copy inside a feature body — a
-  step above the reading column's 17px `body`.
-- **Meta** (IBM Plex Mono 600, 12px, uppercase, 0.14em tracking): eyebrows and
-  the `01` / `NAME` key labels. The format's third typeface, on top of the
-  Merriweather/Inter pairing above — requested only on feature pages, so
-  ordinary pages still carry two faces as before.
+The identity studies (`.feature`) no longer run a scale of their own. They are
+on the notebook layout and set every size from its six serif steps and two
+mono sizes: see [Identity studies in section 7](#7-the-notebook).
 
 ### The GRØD site's scale
 The GRØD site (`/grod`, `/grod/features`, `/grod/craft`; every rule scoped under `.g` in
@@ -790,11 +753,13 @@ it reads a token from `global.css`.
 | `--ink-3` | `#9A958A` | `#6C6759` | Labels |
 | `--magenta` | `#FF5896` | `#D51D6D` | Drawn things: the logo's full stop, link underlines, "you are here" |
 | `--magenta-text` | `#F06AA6` | `#B82E70` | Words in pink, which must hold 4.5:1 |
+| `--magenta-on-ink` | `#B82E70` | `#F06AA6` | Words in pink on a ground of `--ink`: the other paper's pink |
 | `--teal` | `#63CCAF` | `#16755F` | Outbound marks, quoted sources, the out-of-register ghost |
 
 A page is served dark. Only a stored choice of `light` turns it to bone
 (`src/lib/paper.ts`); the switch is one square in the header showing the paper
-you would switch to. It shares the `theme` storage key with the study pages.
+you would switch to. It writes the same `theme` storage key the product pages
+read, so a choice of paper carries to them.
 
 **Type.** Two faces. Newsreader carries anything read or clicked; IBM Plex Mono
 carries facts and capital labels, and nothing else. Every size is one of these,
@@ -837,6 +802,18 @@ three lines is cut in a list and shown whole on its page.
 
 **Screenshots and photographs.** Printed straight on a plate: no frame drawn
 round them, no duotone.
+
+**Identity studies.** A study (`template: feature`) keeps the notebook's header
+and footer and takes the stage between them edge to edge
+(`src/styles/feature.css`, the blocks in `src/components/feature/`). It has the
+notebook's two left edges and no centred text: blocks hang from the page edge,
+under the wordmark, and reading text hangs from the column edge, where an
+essay's text sits. A block that sets a key beside its text uses the same 24/76
+split. Its first plate carries the page's one `<h1>` at the display size; every
+other block heading is a section name. The band is the one inversion in a
+piece: a ground of `--ink`, so it is bone on dark paper and dark on bone. A
+study's own colours (swatch chips, specimen strips, a mark's ink) are content
+and do not change with the paper.
 
 **What is edited in Keystatic.** The tagline, the line about me and the byline
 (Homepage); which essay leads the home page ("Start here" on a post) and the

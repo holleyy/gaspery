@@ -194,8 +194,8 @@ test('the switch is three radios named studio, plate first, rendered hidden', ()
   assert.match(studioSwitch, /<fieldset class="studio-switch" hidden>/);
   const values = [...studioSwitch.matchAll(/<input type="radio" name="studio" value="(\w+)"/g)].map((m) => m[1]);
   assert.deepEqual(values, ['plate', 'light', 'dark']);
-  // A different radio name from ThemeToggle's `theme`, so the two controls
-  // can never form one native group.
+  // Never the site-wide name `theme`, so it can never form one native
+  // group with another appearance control.
   assert.doesNotMatch(studioSwitch, /name="theme"/);
 });
 

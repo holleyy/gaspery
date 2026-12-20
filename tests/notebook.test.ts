@@ -107,7 +107,7 @@ const css = read('src/styles/notebook.css');
 const paperSwitch = read('src/components/notebook/PaperSwitch.astro');
 
 test('the paper choice shares its storage key with the rest of the site', () => {
-  // A choice made on a study page or here carries across both.
+  // A choice made here is the one a product page reads too.
   assert.equal(PAPER_STORAGE_KEY, THEME_STORAGE_KEY);
   // The pre-paint script runs before the bundle and repeats the literal.
   const match = layout.match(/localStorage\.getItem\(\s*['"]([^'"]+)['"]\s*\)/);
@@ -116,10 +116,9 @@ test('the paper choice shares its storage key with the rest of the site', () => 
   assert.match(layout, /<script is:inline>/);
 });
 
-test('the paper switch does not import the theme module', () => {
-  // ThemeToggle.astro's script imports src/lib/theme.ts. A second script
-  // importing it lifts it into a shared file and turns the study pages'
-  // inline toggle script into a linked one.
+test('the paper switch takes its rule from the paper module', () => {
+  // The notebook has two papers and no system state; src/lib/theme.ts holds
+  // the product pages' three-state rule, which is a different one.
   assert.doesNotMatch(paperSwitch, /lib\/theme/);
   assert.match(paperSwitch, /lib\/paper/);
 });
@@ -164,10 +163,64 @@ test('the stylesheet sets every size from the scale, and uses two faces', () => 
 });
 
 test('the notebook layout stands apart from the product pages', () => {
-  // Base.astro and global.css belong to the product pages, Studio and the
-  // studies, whose HTML the parity gate holds byte for byte.
+  // Base.astro and global.css belong to the product pages and Studio, whose
+  // HTML the parity gate holds byte for byte.
   assert.doesNotMatch(layout, /global\.css|layouts\/Base/);
   assert.doesNotMatch(css, /var\(--color-|var\(--font-|var\(--text-/);
+});
+
+/* Identity studies */
+
+const studySheets = [
+  'src/styles/feature.css',
+  ...readdirSync(new URL('../src/components/feature/', import.meta.url)).map((f) => `src/components/feature/${f}`),
+];
+
+test('a study is set in the notebook’s tokens, faces and type scale', () => {
+  // The studies were the last pages on the Riso tokens. On the notebook
+  // layout those tokens do not exist, so a leftover would resolve to nothing
+  // and the text would silently fall back to whatever it inherits.
+  assert.equal(studySheets.length, 7, 'expected feature.css and the six blocks');
+  for (const file of studySheets) {
+    const source = read(file);
+    // Declarations only: the comments still tell the Riso story in places.
+    const rules = source.replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(rules, /var\(--color-|var\(--font-|var\(--text-|var\(--radius-/, `${file} still reads a Riso token`);
+    for (const [, size] of rules.matchAll(/font-size:\s*([^;}]+)[;}]/g)) {
+      assert.match(size.trim(), /^var\(--(t|m)-[a-z]+\)$/, `${file}: font-size ${size} is off the scale`);
+    }
+    for (const [, family] of rules.matchAll(/font-family:\s*([^;}]+)[;}]/g)) {
+      assert.match(family.trim(), /^var\(--(serif|mono)\)$/, `${file}: font-family ${family} is not one of the two faces`);
+    }
+  }
+});
+
+test('a study runs edge to edge inside the notebook’s header and footer', () => {
+  const route = read('src/pages/writing/[...id].astro');
+  assert.match(route, /<Notebook[^>]*\sbleed\b/);
+  // `bleed` drops the page container from <main>; every other page keeps it.
+  assert.match(layout, /<main class=\{bleed \? undefined : 'container'\} id="main">/);
+  // The stage is the page container's own width and gutter, so a block's
+  // left edge is the header's.
+  const stage = read('src/styles/feature.css').match(/\.feature-wrap\s*\{([^}]*)\}/);
+  assert.ok(stage, '.feature-wrap rule missing');
+  const container = css.match(/\.container\s*\{([^}]*)\}/);
+  assert.ok(container, '.container rule missing');
+  const maxWidth = (rule: string) => rule.match(/max-width:\s*([^;]+);/)?.[1].trim();
+  assert.equal(maxWidth(stage[1]), maxWidth(container[1]));
+  assert.match(stage[1], /padding-inline:\s*var\(--gutter\)/);
+  assert.match(container[1], /padding:\s*0 var\(--gutter\)/);
+});
+
+test('the band’s accent is the other paper’s pink, on both papers', () => {
+  // The band sits on --ink, so its accent has to be the pink made for the
+  // opposite ground.
+  const token = (block: RegExp, name: string) => css.match(block)?.[1].match(new RegExp(`${name}:\\s*(#[0-9A-Fa-f]{6})`))?.[1];
+  const dark = /:root\s*\{([^}]*)\}/;
+  const light = /:root\[data-theme='light'\]\s*\{([^}]*)\}/;
+  assert.equal(token(dark, '--magenta-on-ink'), token(light, '--magenta-text'));
+  assert.equal(token(light, '--magenta-on-ink'), token(dark, '--magenta-text'));
+  assert.match(read('src/components/feature/Band.astro'), /\[data-accent\]\s*\{\s*color:\s*var\(--magenta-on-ink\)/);
 });
 
 /* Routes */
@@ -178,15 +231,18 @@ test('each writing route builds only its own kind of post', () => {
   assert.match(standard, /layouts\/Notebook\.astro/);
   assert.match(standard, /!isFeature\(post\.data\)/);
   assert.doesNotMatch(standard, /layouts\/Base\.astro/);
-  assert.match(feature, /layouts\/Base\.astro/);
+  assert.match(feature, /layouts\/Notebook\.astro/);
   assert.match(feature, /\.filter\(\(post\) => isFeature\(post\.data\)/);
-  assert.doesNotMatch(feature, /layouts\/Notebook\.astro/);
+  assert.doesNotMatch(feature, /layouts\/Base\.astro/);
+  // Two routes, so the studies' stylesheet reaches study pages only.
+  assert.doesNotMatch(standard, /import [^;]*(FeatureArticle|feature\.css)/);
+  assert.match(read('src/components/FeatureArticle.astro'), /import '\.\.\/styles\/feature\.css';/);
 });
 
 test('every notebook page is on the notebook layout', () => {
   const pages = [
     'src/pages/index.astro', 'src/pages/now.astro', 'src/pages/404.astro',
-    'src/pages/apps/[id].astro', 'src/pages/writing/[id].astro',
+    'src/pages/apps/[id].astro', 'src/pages/writing/[id].astro', 'src/pages/writing/[...id].astro',
     'src/components/notebook/WritingIndex.astro', 'src/components/notebook/TextPage.astro',
   ];
   for (const page of pages) assert.match(read(page), /layouts\/Notebook\.astro/, `${page} is not on the notebook layout`);

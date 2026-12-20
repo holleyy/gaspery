@@ -4,13 +4,13 @@
    layout's pre-paint script.
 
    Deliberately its own module, not an addition to src/lib/theme.ts. That
-   module is imported by ThemeToggle.astro's script, and a second script
-   importing it makes the bundler lift it into a shared file, which turns
-   the study pages' inline toggle script into a linked one. */
+   one holds the three-state rule (light, dark, or the reader's system) the
+   product pages are served by; the notebook has two papers and no system
+   state, so its rule is a different one. */
 
 /** The localStorage key: the same one the rest of the site uses
-    (THEME_STORAGE_KEY), so a choice made here or on a study page carries
-    across both. tests/notebook.test.ts pins the two together. */
+    (THEME_STORAGE_KEY), so a choice made here is the one a product page
+    reads too. tests/notebook.test.ts pins the two together. */
 export const PAPER_STORAGE_KEY = 'theme';
 
 export type Paper = 'light' | 'dark';

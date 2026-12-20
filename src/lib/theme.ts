@@ -1,6 +1,9 @@
 /* Theme preference logic, kept free of the DOM so it can be unit-tested
    under `node --test` alongside src/lib/links.ts. The DOM work lives in
-   ThemeToggle.astro and in Base.astro's pre-paint script. */
+   Base.astro's pre-paint script. No page on Base.astro carries a control
+   for it any more: the choice is written by the notebook's paper switch
+   (src/lib/paper.ts, same key), and absent that the reader's system
+   decides. */
 
 /** The localStorage key. Repeated as a literal in Base.astro's inline
     script, which runs before the bundle exists and so cannot import this. */

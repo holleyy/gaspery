@@ -109,27 +109,31 @@ const withGlyph = items.map((item) => ({
 </section>
 
 <style>
-  .spec { padding: 0 0 80px; }
+  .spec { padding: 0 0 clamp(56px, 6vw, 88px); }
   .spec__standfirst {
-    font-family: var(--font-serif);
-    font-size: clamp(19px, 2vw, 30px);
-    line-height: 1.32;
+    font-size: var(--t-lead);
+    line-height: 1.38;
     letter-spacing: -0.01em;
-    margin-top: 24px;
+    color: var(--ink-2);
+    margin-top: 20px;
+    max-width: 30em;
+    text-wrap: pretty;
   }
-  .spec__detail { margin-top: 22px; font-size: 16px; line-height: 1.62; color: var(--color-ink-secondary); max-width: 46ch; }
+  .spec__detail { margin-top: 20px; font-size: var(--t-small); line-height: 1.55; color: var(--ink-2); max-width: 30em; }
   .spec__list { list-style: none; margin: 0; padding: 0; display: grid; }
 
-  /* columns=1 — heading above, hairline rows. */
+  /* columns=1 — heading above, hairline rows. Each row is the notebook's
+     own split: the key in the rail, the text on the column edge, where the
+     prose between blocks sits (see --feature-rail in feature.css). */
   .spec:not([data-beside]) .spec__head { margin-bottom: 44px; }
   .spec:not([data-beside]) .spec__item {
     display: grid;
-    grid-template-columns: 190px 1fr;
-    gap: 44px;
-    padding: 30px 0;
-    border-top: 1px solid var(--color-hairline);
+    grid-template-columns: var(--feature-rail) minmax(0, 1fr);
+    padding: 28px 0;
+    border-top: 1px solid var(--rule);
   }
-  .spec:not([data-beside]) .spec__item:last-child { border-bottom: 1px solid var(--color-hairline); }
+  .spec:not([data-beside]) .spec__item > :last-child { grid-column: 2; padding-left: var(--col-pad); }
+  .spec:not([data-beside]) .spec__item:last-child { border-bottom: 1px solid var(--rule); }
 
   /* columns>1 — heading beside, tall ruled columns. No cards: hairlines and
      vertical void, so the marks carry the section rather than boxes. */
@@ -139,34 +143,45 @@ const withGlyph = items.map((item) => ({
     gap: clamp(36px, 5vw, 72px);
     align-items: start;
   }
+  /* Four shared rows (mark, key, heading, text), which every column takes
+     as a subgrid: the rule under the marks is then one line across the
+     columns, however many lines each column's text runs to. Each part is
+     placed by name, so a column with no mark keeps its row empty. */
   .spec[data-beside] .spec__list {
     grid-template-columns: repeat(var(--spec-columns), 1fr);
-    border: 1px solid var(--color-hairline);
+    grid-template-rows: minmax(200px, 1fr) auto auto auto;
+    min-height: 420px;
+    border: 1px solid var(--rule);
   }
   .spec[data-beside] .spec__item {
-    display: flex;
-    flex-direction: column;
-    min-height: 420px;
+    display: grid;
+    grid-row: 1 / span 4;
+    grid-template-rows: subgrid;
     padding: 0;
   }
-  .spec[data-beside] .spec__item + .spec__item { border-left: 1px solid var(--color-hairline); }
+  .spec[data-beside] .spec__item + .spec__item { border-left: 1px solid var(--rule); }
   .spec[data-beside] .spec__glyph {
-    flex: 1;
+    grid-row: 1;
     width: clamp(72px, 8vw, 112px);
     height: auto;
-    align-self: center;
+    place-self: center;
     margin: 44px 0;
   }
+  .spec[data-beside] .feature-key { grid-row: 2; }
+  .spec[data-beside] .spec__heading { grid-row: 3; }
+  .spec[data-beside] .spec__body { grid-row: 4; }
   .spec[data-beside] .spec__glyph svg { width: 100%; height: auto; }
   .spec[data-beside] .feature-key,
   .spec[data-beside] .spec__heading,
   .spec[data-beside] .spec__body { padding-inline: 26px; }
-  .spec[data-beside] .feature-key { padding-top: 22px; border-top: 1px solid var(--color-hairline); }
+  .spec[data-beside] .feature-key { padding-top: 22px; border-top: 1px solid var(--rule); }
   .spec[data-beside] .spec__body { padding-bottom: 30px; }
 
-  .spec__heading { font-family: var(--font-serif); font-size: 20px; font-weight: 700; margin: 10px 0 9px; }
-  .spec__body { font-size: 15px; line-height: 1.55; color: var(--color-ink-secondary); max-width: 52ch; }
-  .spec:not([data-beside]) .spec__body { font-size: 17px; }
+  .spec__heading { font-size: var(--t-lead); font-weight: 400; line-height: 1.22; letter-spacing: -0.015em; margin: 0 0 8px; }
+  .spec__body { font-size: var(--t-body); line-height: 1.55; color: var(--ink-2); max-width: var(--measure); }
+  /* Three ruled columns leave each one a short line, so the text steps down. */
+  .spec[data-beside] .spec__heading { margin-top: 10px; }
+  .spec[data-beside] .spec__body { font-size: var(--t-small); line-height: 1.5; }
   .spec[data-beside] .spec__text { display: contents; }
 
   /* Inlined <svg>, not <img>: currentColor resolves from `color` here, which
@@ -176,22 +191,29 @@ const withGlyph = items.map((item) => ({
   .spec__glyph svg { display: block; }
   .spec:not([data-beside]) .spec__glyph { width: 120px; height: 120px; }
   .spec:not([data-beside]) .spec__glyph svg { width: 100%; height: 100%; }
-  .spec__glyph[data-ink='brand'] { color: var(--color-brand-strong); }
-  .spec__glyph[data-ink='teal']  { color: var(--color-teal-ink); }
-  /* A study's own ink, supplied inline. Same three-state shape as the
-     palette in global.css — without the guard, forcing light on a dark OS
-     would still get the dark ink. */
+  .spec__glyph[data-ink='brand'] { color: var(--magenta); }
+  .spec__glyph[data-ink='teal']  { color: var(--teal); }
+  /* A study's own ink, supplied inline. A notebook page always carries
+     data-theme, so the attribute rule below decides; the media rule only
+     covers a page that has somehow lost it, and its guard keeps bone paper
+     on a dark system from taking the dark ink. */
   .spec__glyph[style*='--spec-ink'] { color: var(--spec-ink); }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) .spec__glyph[style*='--spec-ink'] { color: var(--spec-ink-dark, var(--spec-ink)); }
   }
   :root[data-theme='dark'] .spec__glyph[style*='--spec-ink'] { color: var(--spec-ink-dark, var(--spec-ink)); }
 
-  @media (max-width: 1000px) {
-    .spec[data-beside] .spec__layout { grid-template-columns: 1fr; }
-    .spec[data-beside] .spec__list { grid-template-columns: 1fr; }
-    .spec[data-beside] .spec__item { min-height: 0; }
-    .spec[data-beside] .spec__item + .spec__item { border-left: 0; border-top: 1px solid var(--color-hairline); }
-    .spec:not([data-beside]) .spec__item { grid-template-columns: 1fr; gap: 10px; }
+  /* Below this the heading no longer fits beside three readable columns, so
+     it moves above them and the columns take the whole stage. */
+  @media (max-width: 1199px) {
+    .spec[data-beside] .spec__layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 767px) {
+    /* One column: each item keeps its own four rows. */
+    .spec[data-beside] .spec__list { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; }
+    .spec[data-beside] .spec__item { grid-row: auto; grid-template-rows: auto; }
+    .spec[data-beside] .spec__item + .spec__item { border-left: 0; border-top: 1px solid var(--rule); }
+    .spec:not([data-beside]) .spec__item { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .spec:not([data-beside]) .spec__item > :last-child { grid-column: 1; padding-left: 0; }
   }
 </style>

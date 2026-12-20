@@ -1,36 +1,32 @@
 ---
 /* An identity study: the full-bleed, art-directed post (template: feature).
 
-   Essays and link posts are built by `[id].astro` beside this file, in the
-   notebook layout; see the note there on why they are two routes. */
+   Essays and link posts are built by `[id].astro` beside this file. Both
+   are on the notebook layout; see the note there on why they are still two
+   routes. */
 import { getCollection, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import ThemeToggle from '../../components/ThemeToggle.astro';
+import Notebook from '../../layouts/Notebook.astro';
 import FeatureArticle from '../../components/FeatureArticle.astro';
 import { isFeature } from '../../lib/links';
+import { neighboursOf } from '../../lib/notebook';
 
 export async function getStaticPaths() {
   /* Drafts stay reachable under `astro dev` so a post can be previewed at its
-     real URL; production never builds a page for one. */
-  const posts = (await getCollection('writing'))
-    .filter((post) => isFeature(post.data) && !(import.meta.env.PROD && post.data.draft));
-  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+     real URL; production never builds a page for one. Newer and older skip
+     drafts either way. */
+  const all = (await getCollection('writing'))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const published = all.filter((post) => !post.data.draft);
+  return all
+    .filter((post) => isFeature(post.data) && !(import.meta.env.PROD && post.data.draft))
+    .map((post) => ({ params: { id: post.id }, props: { post, ...neighboursOf(published, post.id) } }));
 }
 
-const { post } = Astro.props;
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
-/* ThemeToggle is passed into FeatureArticle as a slot, not imported inside
-   FeatureArticle.astro itself: a second static import of ThemeToggle within
-   this route's own compiled graph is enough for the bundler to split its
-   styles into a shared chunk instead of this page's own inline block. One
-   import here keeps that decision exactly as it was.
-
-   The `{' '}` either side keeps the whitespace this page has always had
-   around its <main>, which scripts/verify-parity.sh compares byte for byte. */
 ---
-<Base title={`${post.data.title} · Gaspery`} description={post.data.dek} mono>
-  {' '}<FeatureArticle post={post}>
-      <ThemeToggle slot="theme-toggle" />
-      <Content />
-    </FeatureArticle>{' '}
-</Base>
+<Notebook title={`${post.data.title} · Gaspery`} description={post.data.dek} current="Writing" bleed>
+  <FeatureArticle post={post} newer={newer} older={older}>
+    <Content />
+  </FeatureArticle>
+</Notebook>

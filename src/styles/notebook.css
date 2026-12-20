@@ -1,8 +1,9 @@
 /* The notebook: the dark design, with bone paper as its light twin.
 
-   Loaded only by src/layouts/Notebook.astro. Product pages, Studio and the
-   identity studies stay on Base.astro and global.css, so nothing here may
-   lean on a token from that file, and nothing there is touched by this one.
+   Loaded only by src/layouts/Notebook.astro. Product pages and Studio stay
+   on Base.astro and global.css, so nothing here may lean on a token from
+   that file, and nothing there is touched by this one. The identity studies
+   add src/styles/feature.css on top of this file.
 
    Layout: every section is the same 24/76 split on one hairline. The rail
    names the section and keeps its facts; it sticks, so a label never leaves
@@ -25,6 +26,9 @@
      for words, which have to hold 4.5:1 on the paper. */
   --magenta: #FF5896;
   --magenta-text: #F06AA6;
+  /* For words set on a ground of --ink, which is the other paper's colour:
+     so this is the other paper's pink. */
+  --magenta-on-ink: #B82E70;
   --teal: #63CCAF;
 
   --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -57,6 +61,7 @@
   --rule-strong: rgba(35, 32, 25, 0.42);
   --magenta: #D51D6D;
   --magenta-text: #B82E70;
+  --magenta-on-ink: #F06AA6;
   --teal: #16755F;
 }
 

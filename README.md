@@ -33,8 +33,9 @@ another host is the pageview counter.
 ```
 src/
   styles/
-    global.css        # the Riso theme: product pages, Studio, identity studies
+    global.css        # the Riso theme: product pages and Studio
     notebook.css      # the notebook theme: dark paper, bone as its light twin
+    feature.css       # the identity studies' stage, on top of notebook.css
   layouts/
     Base.astro        # <html> shell for the Riso pages
     Notebook.astro    # <html> shell, header and footer for the notebook pages
@@ -59,8 +60,8 @@ src/
       Elsewhere.astro     # the elsewhere links, from the Sidebar entry
     Pulse.astro             # latest-Bluesky-post block (not placed in the notebook yet)
     RisoPhoto.astro         # a photograph in a prose body
-    ThemeToggle.astro       # the light / dark / auto control on the study pages
-    FeatureArticle.astro    # the identity study layout
+    FeatureArticle.astro    # an identity study: its frame, stage and closing rows
+    feature/                # the six blocks a study is built from
   content.config.ts  # 4 Zod-validated collections: writing, apps, appPages, about
   content/
     writing/*.mdoc  # title, date, dek, draft; readingTime required only for essays;

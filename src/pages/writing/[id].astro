@@ -2,10 +2,11 @@
 /* An essay or a link post, in the notebook layout.
 
    Identity studies are built by `[...id].astro` beside this file, on the
-   site's other layout. They are two routes, not one, because Astro links a
-   route's stylesheets to every page that route builds: one file importing
-   both layouts would send both stylesheets to every post. Each route's
-   getStaticPaths takes only its own kind, so no address is built twice. */
+   same layout. They are two routes, not one, because Astro links a route's
+   stylesheets to every page that route builds: one file rendering both
+   would send the studies' stylesheet (src/styles/feature.css) to every
+   post. Each route's getStaticPaths takes only its own kind, so no address
+   is built twice. */
 import { getCollection, render } from 'astro:content';
 import Notebook from '../../layouts/Notebook.astro';
 import Arrow from '../../components/notebook/Arrow.astro';

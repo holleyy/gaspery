@@ -1,9 +1,9 @@
 ---
 /* The notebook's layout: the dark design, with bone paper as its light twin.
 
-   Home, the writing lists, essays, link posts, About, Now, Company, the app
-   pages and the 404 use it. Product pages, Studio and the identity studies
-   stay on Base.astro. The two share nothing but the head's facts (canonical,
+   Home, the writing lists, essays, link posts, identity studies, About, Now,
+   Company, the app pages and the 404 use it. Product pages and Studio stay
+   on Base.astro. The two share nothing but the head's facts (canonical,
    share card, feed, analytics), repeated here on purpose: Base.astro is the
    product pages' layout too, and their HTML is held byte for byte by
    scripts/verify-parity.sh, so this port does not reach into it. */
@@ -18,8 +18,11 @@ interface Props {
   /* The header link to mark as the current place, by its label. */
   current?: string;
   card?: { src: string; alt: string };
+  /* A page whose blocks run edge to edge (an identity study) sets its own
+     margins, so its <main> is not the page container. */
+  bleed?: boolean;
 }
-const { title, description = 'Product, design & small software. A working notebook.', current, card } = Astro.props;
+const { title, description = 'Product, design & small software. A working notebook.', current, card, bleed = false } = Astro.props;
 
 /* Two faces: Newsreader for anything read or clicked, IBM Plex Mono for
    facts and labels. Served from this site; see Base.astro for how the
@@ -101,7 +104,7 @@ const ogAlt = card?.alt ?? 'Gaspery. A working notebook, printed in two inks, sl
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <SiteHeader current={current} />
-    <main class="container" id="main">
+    <main class={bleed ? undefined : 'container'} id="main">
       <slot />
     </main>
     <SiteFooter />
