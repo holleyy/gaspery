@@ -1,52 +1,164 @@
 ---
 import { getCollection } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import Rail from '../components/Rail.astro';
-import WritingList from '../components/WritingList.astro';
-import AppsList from '../components/AppsList.astro';
-import Footer from '../components/Footer.astro';
+import Notebook from '../layouts/Notebook.astro';
+import Nomi from '../components/notebook/Nomi.astro';
+import PostRows from '../components/notebook/PostRows.astro';
+import { isLink, newestEssayId } from '../lib/links';
+import { count, isoDate, leadEssay, measureOf, shortDate, toRow } from '../lib/notebook';
+import { statusLabel } from '../lib/appStatus';
+import { imageSize } from '../lib/imageSize';
 import home from '../data/home/index.json';
-import { newestEssayId, toPostProps } from '../lib/links';
+import now from '../data/now/index.json';
 
-// Writing — newest first, drafts hidden, latest flagged "New".
+/* The home page: who this is, one essay to start with, then everything,
+   newest first. Every word comes from Keystatic: the Homepage entry (the
+   tagline, the line about me, the Now summary), the writing, the apps. */
 const posts = (await getCollection('writing'))
-  .filter((p) => !p.data.draft)
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const newestId = newestEssayId(posts);
-const postProps = posts.map((p) => toPostProps(p, newestId));
+const lead = leadEssay(posts);
+const links = posts.filter((post) => isLink(post.data));
 
-// Apps — ordered small tools.
-const apps = (await getCollection('apps'))
-  .sort((a, b) => a.data.order - b.data.order)
-  .map((a) => ({
-    name: a.data.name,
-    dek: a.data.dek,
-    meta: a.data.meta,
-    status: a.data.status,
-    url: a.data.url,
-  }));
+const apps = (await getCollection('apps')).sort((a, b) => a.data.order - b.data.order);
+/* "1 live, 4 in dev": one count per status that has an app, in the words
+   the status labels already use. */
+const tally = (Object.keys(statusLabel) as (keyof typeof statusLabel)[])
+  .map((status) => ({ status, n: apps.filter((app) => app.data.status === status).length }))
+  .filter(({ n }) => n > 0)
+  .map(({ status, n }) => `${n} ${statusLabel[status].toLowerCase()}`)
+  .join(', ');
+/* The apps that are out come first, then the rest in their Keystatic order.
+   The first two are set larger, so the grid's rows are two and then three. */
+const shown = [...apps].sort((a, b) => Number(b.data.status === 'live') - Number(a.data.status === 'live'));
+
+const updated = new Date(now.updated);
+const summary = [
+  { label: 'Building', body: home.nowSummary.building },
+  { label: 'Reading', body: home.nowSummary.reading },
+  { label: 'Watching', body: home.nowSummary.watching },
+  { label: 'Listening', body: home.nowSummary.listening },
+].filter((item) => item.body);
 ---
-<Base title="Gaspery · a working notebook">
-  <div class="page">
-    <Rail current="Writing" />
-
-    <main class="main" id="main">
-      <div class="streams">
-        <WritingList posts={postProps} />
-        <AppsList
-          apps={apps}
-          now={{
-            building: home.nowSummary.building,
-            reading: home.nowSummary.reading,
-            watching: home.nowSummary.watching,
-            listening: home.nowSummary.listening,
-            href: '/now',
-            linkLabel: home.nowSummary.linkLabel,
-          }}
-        />
-      </div>
-
-      <Footer />
-    </main>
+<Notebook title="Gaspery · a working notebook">
+  <div class="split head masthead">
+    <div class="rail">
+      {home.intro && <p class="about__line">{home.intro}</p>}
+      {home.byline && <p class="fact about__by">{home.byline}</p>}
+      <a class="more" href="/about">About me &rarr;</a>
+    </div>
+    <div class="col">
+      <h1 class="display">{home.tagline || 'Gaspery'}<span class="stop">.</span></h1>
+    </div>
+    <Nomi />
   </div>
-</Base>
+
+  {lead && (
+    <section class="split lead" aria-labelledby="lead-title">
+      <div class="rail">
+        <p class="label">Start here</p>
+        <div class="lead__facts">
+          <p class="fact"><time datetime={isoDate(lead.data.date)}>{shortDate(lead.data.date)}</time></p>
+          <p class="fact">{measureOf(lead)}</p>
+        </div>
+      </div>
+      <div class="col">
+        <h2 class="lead__title" id="lead-title"><a href={`/writing/${lead.id}`}>{lead.data.title}</a></h2>
+        <p class="lead__dek">{lead.data.dek}</p>
+        <a class="more" href={`/writing/${lead.id}`}>Read the essay &rarr;</a>
+      </div>
+    </section>
+  )}
+
+  <section class="split" id="writing" aria-labelledby="writing-title">
+    <div class="rail">
+      <div class="rail__stick">
+        <h2 id="writing-title">Writing</h2>
+        <p class="fact rail__note">{count(posts.length, 'piece')}, latest first.</p>
+        <ul class="rail__links" aria-label="Filter writing">
+          <li><a href="/writing">All <span>{posts.length}</span></a></li>
+          <li><a href="/essays">Essays <span>{posts.length - links.length}</span></a></li>
+          <li><a href="/links">Links <span>{links.length}</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <PostRows rows={posts.map((post) => toRow(post, newestId))} />
+    </div>
+  </section>
+
+  <section class="split" id="apps" aria-labelledby="apps-title">
+    <div class="rail">
+      <div class="rail__stick">
+        <h2 id="apps-title">Apps</h2>
+        <p class="fact rail__note">{count(apps.length, 'small tool')}. {tally}.</p>
+        <a class="more" href="/studio">Studio &rarr;</a>
+      </div>
+    </div>
+    <div class="col">
+      <div class="apps">
+        {shown.map((app, i) => {
+          const Tag = app.data.url ? 'a' : 'div';
+          const size = app.data.proof ? imageSize(app.data.proof) : undefined;
+          return (
+            <Tag class:list={['app', i < 2 && 'app--lead']} href={app.data.url || undefined}>
+              {app.data.proof && (
+                /* The real screenshot, printed straight on a plate: no frame
+                   drawn round it, no duotone. */
+                <div class="app__plate">
+                  <img
+                    src={app.data.proof}
+                    alt={`Screenshot of ${app.data.name}`}
+                    width={size?.width}
+                    height={size?.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+              )}
+              <div class="app__head">
+                <h3 class="app__name">{app.data.name}</h3>
+                <span class:list={['fact', 'status', `status--${app.data.status}`]}>{statusLabel[app.data.status]}</span>
+              </div>
+              <p class="app__dek">{app.data.dek}</p>
+              <p class="fact app__meta">{app.data.meta}</p>
+            </Tag>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section class="split" id="now" aria-labelledby="now-title">
+    <div class="rail">
+      <div class="rail__stick">
+        <h2 id="now-title">Now</h2>
+        <p class="fact rail__note">{now.dek}</p>
+        <p class="fact rail__note">Updated <time datetime={isoDate(updated)}>{shortDate(updated)}</time></p>
+      </div>
+    </div>
+    <div class="col">
+      <div class="now">
+        {summary.map((item) => (
+          <div>
+            <h3 class="label">{item.label}</h3>
+            <p class="now__body">{item.body}</p>
+          </div>
+        ))}
+      </div>
+      <a class="more now-more" href="/now">{home.nowSummary.linkLabel || 'More on all this'} &rarr;</a>
+    </div>
+  </section>
+
+  <section class="split" aria-labelledby="letter-title">
+    <div class="rail">
+      <p class="label" id="letter-title">The notebook, by post</p>
+    </div>
+    <div class="col">
+      <p class="letter__line">One short letter a month, starting soon.</p>
+      <div class="letter__actions">
+        <a class="btn" href="/rss.xml">Follow by RSS meanwhile</a>
+      </div>
+    </div>
+  </section>
+</Notebook>

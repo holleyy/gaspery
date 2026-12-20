@@ -1,0 +1,42 @@
+---
+/* A list of writing, newest first. An essay row is one link. A link post is
+   not: its title goes to the source, and the star is the way back to its
+   page here, as in the feed. */
+import Arrow from './Arrow.astro';
+import { isoDate, shortDate, type Row } from '../../lib/notebook';
+
+interface Props {
+  rows: Row[];
+}
+const { rows } = Astro.props;
+---
+<ul class="rows">
+  {rows.map((row) => (
+    <li>
+      {row.sourceUrl ? (
+        <div class="row row--link">
+          <time class="fact row__date" datetime={isoDate(row.date)}>{shortDate(row.date)}</time>
+          <div class="row__body">
+            <a class="row__title" href={row.sourceUrl}>{row.title}<span class="out"><Arrow /></span></a>
+            <p class="row__dek">{row.dek}</p>
+          </div>
+          <div class="row__meta">
+            <span class="fact">{row.measure}</span>
+            <a class="perma" href={row.href}><svg class="star" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 0l1.5 3.3 3.5.4-2.6 2.4.7 3.5L5 7.9 1.9 9.6l.7-3.5L0 3.7l3.5-.4z" /></svg>Permalink</a>
+          </div>
+        </div>
+      ) : (
+        <a class="row" href={row.href}>
+          <time class="fact row__date" datetime={isoDate(row.date)}>{shortDate(row.date)}</time>
+          <span class="row__body">
+            <span class="row__title">{row.title}</span>
+            <span class="row__dek">{row.dek}</span>
+          </span>
+          <span class="fact row__meta">
+            {row.isNew && <><b class="new">New</b> &middot; </>}{row.isStudy && <>Study &middot; </>}{row.measure}
+          </span>
+        </a>
+      )}
+    </li>
+  ))}
+</ul>

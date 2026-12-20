@@ -50,17 +50,6 @@ export type WritingData = LinkFields & {
 };
 export type WritingEntry = { id: string; data: WritingData; body?: string };
 
-export type PostProps = {
-  href: string;
-  title: string;
-  date: Date;
-  dek: string;
-  readingTime?: string;
-  sourceUrl?: string;
-  isNew: boolean;
-  isFeature: boolean;
-};
-
 /** The newest essay in a date-sorted list, or null if it holds none.
     "New" marks essays only: links post often, and left unscoped the tag would
     sit on a link permanently and stop meaning anything. A links-only list
@@ -86,19 +75,4 @@ export function readingTimeOf(entry: { data: LinkFields & { readingTime?: string
     .replace(/\]\([^)]*\)/g, ']') // link and image targets
     .match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu)?.length ?? 0;
   return `${Math.max(1, Math.round(words / WORDS_PER_MINUTE))} min`;
-}
-
-/** Map a collection entry to what WritingList renders. The single place that
-    knows the prop shape — four pages call it. */
-export function toPostProps(entry: WritingEntry, newestId: string | null): PostProps {
-  return {
-    href: `/writing/${entry.id}`,
-    title: entry.data.title,
-    date: entry.data.date,
-    dek: entry.data.dek,
-    readingTime: readingTimeOf(entry),
-    sourceUrl: entry.data.sourceUrl,
-    isNew: entry.id === newestId,
-    isFeature: isFeature(entry.data),
-  };
 }

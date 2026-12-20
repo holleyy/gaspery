@@ -1,0 +1,17 @@
+---
+/* The foot of every notebook page: the two inks, the statutory imprint
+   (one component, so the facts exist in exactly one file), and elsewhere. */
+import Imprint from '../Imprint.astro';
+import Elsewhere from './Elsewhere.astro';
+---
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div>
+      <p class="label inks"><i aria-hidden="true"></i><i aria-hidden="true"></i>Made with two inks</p>
+      <Imprint />
+    </div>
+    <ul class="footer-links">
+      <Elsewhere />
+    </ul>
+  </div>
+</footer>

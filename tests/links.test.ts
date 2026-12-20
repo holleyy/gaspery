@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 // The `.ts` extension is required here and only here: Node's native type
 // stripping runs this file directly, and ESM in Node needs explicit
 // extensions. Astro/Vite files import the same module extensionless.
-import { isLink, isHttpUrl, sourceDomain, newestEssayId, toPostProps, readingTimeOf } from '../src/lib/links.ts';
+import { isLink, isHttpUrl, sourceDomain, newestEssayId, readingTimeOf } from '../src/lib/links.ts';
 
 test('isLink is true only when a source URL is present', () => {
   assert.equal(isLink({ sourceUrl: 'https://example.com/a' }), true);
@@ -75,26 +75,6 @@ test('newestEssayId is null when a list holds no essays', () => {
   assert.equal(newestEssayId([]), null);
 });
 
-test('toPostProps maps an essay and flags it as new when it matches', () => {
-  assert.deepEqual(toPostProps(essay, 'two-ink'), {
-    href: '/writing/two-ink',
-    title: 'The two-ink discipline',
-    date: new Date('2026-07-18'),
-    dek: 'A dek.',
-    readingTime: '7 min',
-    sourceUrl: undefined,
-    isNew: true,
-    isFeature: false,
-  });
-});
-
-test('toPostProps carries sourceUrl through and never flags a link as new', () => {
-  const props = toPostProps(link, 'two-ink');
-  assert.equal(props.sourceUrl, 'https://ethanmarcotte.com/x');
-  assert.equal(props.href, '/writing/worry-stone');
-  assert.equal(props.isNew, false);
-});
-
 test('readingTimeOf keeps a reading time set by hand', () => {
   assert.equal(readingTimeOf({ data: { readingTime: '7 min' }, body: 'word '.repeat(2000) }), '7 min');
 });
@@ -116,9 +96,4 @@ test('readingTimeOf never says 0 min', () => {
 
 test('readingTimeOf is undefined for a link post, which shows its source instead', () => {
   assert.equal(readingTimeOf({ data: { sourceUrl: 'https://example.com/x' }, body: 'word '.repeat(1000) }), undefined);
-});
-
-test('toPostProps counts the reading time when an essay was saved without one', () => {
-  const untimed = { ...essay, data: { ...essay.data, readingTime: undefined }, body: 'word '.repeat(690) };
-  assert.equal(toPostProps(untimed, null).readingTime, '3 min');
 });

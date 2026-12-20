@@ -199,27 +199,10 @@ test('the feature page closes its imprint inside the reading column', () => {
   const end = featureCss.match(/\.feature__end\s*\{([^}]*)\}/);
   assert.ok(end, '.feature__end rule missing');
   assert.doesNotMatch(end![1], /border-top/);
-  // The essay page's end row follows the same foot: one rule, the imprint's.
-  const essayPage = readFileSync(new URL('../src/pages/writing/[...id].astro', import.meta.url), 'utf8');
-  const essayEnd = essayPage.match(/\.article__end\s*\{([^}]*)\}/);
-  assert.ok(essayEnd, '.article__end rule missing');
-  assert.doesNotMatch(essayEnd![1], /border-top/);
-  // About, Now, and Company close the same way, and so does the studio
-  // page's foot, whose rules live in a stylesheet rather than the page.
-  for (const [file, cls] of [
-    ['src/pages/about.astro', 'about-page__end'],
-    ['src/pages/now.astro', 'now-page__end'],
-    ['src/pages/company.astro', 'company-page__end'],
-    ['src/styles/studio.css', 'studio-foot'],
-  ]) {
-    const page = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
-    const rule = page.match(new RegExp(`\\.${cls}\\s*\\{([^}]*)\\}`));
-    assert.ok(rule, `.${cls} rule missing`);
-    assert.doesNotMatch(rule![1], /border-top/, `${file}: end row still draws a rule`);
-  }
-  // The editorial app page's closing row too.
-  const globalCss = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
-  const appClosing = globalCss.match(/\.app-editorial__closing\s*\{([^}]*)\}/);
-  assert.ok(appClosing, '.app-editorial__closing rule missing');
-  assert.doesNotMatch(appClosing![1], /border-top/);
+  // The studio page's foot closes the same way; its rules live in a
+  // stylesheet rather than the page.
+  const studioCss = readFileSync(new URL('../src/styles/studio.css', import.meta.url), 'utf8');
+  const studioFoot = studioCss.match(/\.studio-foot\s*\{([^}]*)\}/);
+  assert.ok(studioFoot, '.studio-foot rule missing');
+  assert.doesNotMatch(studioFoot![1], /border-top/, 'studio.css: end row still draws a rule');
 });

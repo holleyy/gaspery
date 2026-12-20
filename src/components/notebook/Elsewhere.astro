@@ -1,0 +1,17 @@
+---
+/* Where else to find me, from the Sidebar entry in Keystatic. Renders list
+   items only, so the footer and the About rail can each wrap them their own
+   way. An email link shows its address; a link that leaves the site gets
+   the outbound arrow. */
+import sidebar from '../../data/sidebar/index.json';
+import Arrow from './Arrow.astro';
+
+const links = sidebar.elsewhere.map((link) => ({
+  href: link.href,
+  label: link.href.startsWith('mailto:') ? link.href.slice('mailto:'.length) : link.label,
+  out: /^https?:/.test(link.href),
+}));
+---
+{links.map((link) => (
+  <li><a href={link.href}>{link.label}{link.out && <Arrow />}</a></li>
+))}

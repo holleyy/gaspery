@@ -1,11 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
-import Base from '../../layouts/Base.astro';
-import AppPageHeader from '../../components/AppPageHeader.astro';
-import Imprint from '../../components/Imprint.astro';
-import QuietAppBody from '../../components/QuietAppBody.astro';
-import EditorialAppBody from '../../components/EditorialAppBody.astro';
-import ThemeToggle from '../../components/ThemeToggle.astro';
+import Notebook from '../../layouts/Notebook.astro';
+import { statusLabel } from '../../lib/appStatus';
+import { imageSize } from '../../lib/imageSize';
 
 export async function getStaticPaths() {
   const pages = await getCollection('appPages');
@@ -29,60 +26,79 @@ export async function getStaticPaths() {
 
 const { page, app } = Astro.props;
 const { Content } = await render(page);
+/* Two bodies, chosen in Keystatic. Editorial: the words are the standfirst,
+   then one spread per feature, numbered in the rail. Quiet: a paragraph or
+   two and a screenshot if it helps. */
+const editorial = page.data.template === 'editorial';
+const spreads = page.data.spreads ?? [];
+const shot = page.data.shot;
+const pad = (n: number) => String(n + 1).padStart(2, '0');
+/* Dimensions are stated on every <img> so the page never reflows as a shot
+   lands; read from the file at build time rather than hand-typed. */
+const sized = (src: string) => imageSize(src) ?? { width: undefined, height: undefined };
 ---
-<Base title={`${app.data.name} · Gaspery`} description={app.data.dek}>
-  {/* A page carrying a real screenshot gets the wider stage (a Mac window
-      shrunk into a prose column is a smudge, not proof); a quiet page with
-      only the placeholder stays at the reading measure. */}
-  <main class:list={['app-page', (page.data.template === 'editorial' || page.data.shot) && 'app-page--wide']} id="main">
-    <div class="app-page__topbar">
-      <a class="app-page__back" href="/">&larr; Gaspery</a>
-      <ThemeToggle />
+<Notebook title={`${app.data.name} · Gaspery`} description={app.data.dek} current="Studio">
+  <div class="split head app-head">
+    <div class="rail">
+      <a class="back" href="/studio">&larr; Studio</a>
+      <p class="fact">{app.data.meta}</p>
+      <p class:list={['fact', 'status', `status--${app.data.status}`]}>{statusLabel[app.data.status]}</p>
     </div>
+    <div class="col">
+      <h1 class="display">{app.data.name}</h1>
+      {editorial && <div class="standfirst"><Content /></div>}
+    </div>
+  </div>
 
-    <AppPageHeader name={app.data.name} meta={app.data.meta} status={app.data.status} />
+  {editorial ? (
+    spreads.map((spread, i) => (
+      <section class="split spread">
+        <div class="rail">
+          <div class="rail__stick">
+            <p class="fact">{pad(i)}</p>
+            <h2>{spread.heading}</h2>
+          </div>
+        </div>
+        <div class="col">
+          {spread.image ? (
+            /* A real screenshot, printed flat on a plate: no duotone. The
+               apps already render in their own inks. */
+            <figure class="shot">
+              <img src={spread.image} alt={spread.alt} {...sized(spread.image)} loading="lazy" decoding="async" />
+            </figure>
+          ) : (
+            <div class="shot shot--empty"><span class="label">Screenshot coming soon</span></div>
+          )}
+          <p class="spread__body">{spread.body}</p>
+        </div>
+      </section>
+    ))
+  ) : (
+    <section class="split">
+      <div class="rail"></div>
+      <div class="col">
+        <div class="app-lede"><Content /></div>
+        {shot ? (
+          <figure class="shot">
+            <img src={shot} alt={page.data.alt ?? ''} {...sized(shot)} loading="lazy" decoding="async" />
+          </figure>
+        ) : (
+          <div class="shot shot--empty"><span class="label">Screenshot coming soon</span></div>
+        )}
+      </div>
+    </section>
+  )}
 
-    {page.data.template === 'quiet' ? (
-      <QuietAppBody image={page.data.shot} alt={page.data.alt}><Content /></QuietAppBody>
-    ) : (
-      <EditorialAppBody spreads={page.data.spreads ?? []}><Content /></EditorialAppBody>
-    )}
-
-    {app.data.site && (
-      /* An app with a site of its own gets one plain door to it. The site
-         is built in the app's world, not this one, so the link says where
-         it goes rather than what it is. */
-      <p class="app-page__site">
-        <a href={app.data.site}>Visit the {app.data.name} site &rarr;</a>
-        <span>{app.data.name} has a home of its own, built in its own world.</span>
-      </p>
-    )}
-
-    {/* App pages are the marketing URLs App Store review actually visits, so
-        the full statutory imprint closes them. */}
-    <footer><Imprint /></footer>
-  </main>
-</Base>
-
-<style>
-  .app-page__topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-  }
-  .app-page__site {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 16px;
-    padding-top: 24px;
-    border-top: 1px solid var(--color-hairline);
-  }
-  .app-page__site a {
-    font-weight: 600;
-    color: var(--color-brand-strong);
-  }
-  .app-page__site a:hover { color: var(--color-brand-strong-hover); }
-  .app-page__site span { color: var(--color-ink-secondary); }
-</style>
+  {app.data.site && (
+    /* An app with a site of its own gets one plain door to it. The site is
+       built in the app's world, not this one, so the link says where it
+       goes rather than what it is. */
+    <section class="split">
+      <div class="rail"></div>
+      <div class="col">
+        <a class="more" href={app.data.site}>Visit the {app.data.name} site &rarr;</a>
+        <p class="fact site-door">{app.data.name} has a home of its own, built in its own world.</p>
+      </div>
+    </section>
+  )}
+</Notebook>

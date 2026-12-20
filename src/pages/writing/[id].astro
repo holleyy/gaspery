@@ -1,0 +1,122 @@
+---
+/* An essay or a link post, in the notebook layout.
+
+   Identity studies are built by `[...id].astro` beside this file, on the
+   site's other layout. They are two routes, not one, because Astro links a
+   route's stylesheets to every page that route builds: one file importing
+   both layouts would send both stylesheets to every post. Each route's
+   getStaticPaths takes only its own kind, so no address is built twice. */
+import { getCollection, render } from 'astro:content';
+import Notebook from '../../layouts/Notebook.astro';
+import Arrow from '../../components/notebook/Arrow.astro';
+import { isFeature, isLink } from '../../lib/links';
+import { isoDate, measureOf, neighboursOf, shortDate, shortDekOf } from '../../lib/notebook';
+
+export async function getStaticPaths() {
+  /* Drafts stay reachable under `astro dev` so a post can be previewed at its
+     real URL; production never builds a page for one. Newer and older skip
+     drafts either way. */
+  const all = (await getCollection('writing'))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const published = all.filter((post) => !post.data.draft);
+  return all
+    .filter((post) => !isFeature(post.data) && !(import.meta.env.PROD && post.data.draft))
+    .map((post) => ({ params: { id: post.id }, props: { post, ...neighboursOf(published, post.id) } }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const link = isLink(post.data);
+/* The contents list earns its place from three sections up. */
+const sections = headings.filter((heading) => heading.depth === 2);
+const contents = !link && sections.length >= 3 ? sections : [];
+const neighbours = [
+  { label: 'Newer', entry: newer, older: false },
+  { label: 'Older', entry: older, older: true },
+].filter((n) => n.entry);
+---
+<Notebook title={`${post.data.title} · Gaspery`} description={post.data.dek} current="Writing">
+  <article>
+    <div class="split head">
+      <div class="rail">
+        <a class="back" href={link ? '/links' : '/writing'}>&larr; {link ? 'All links' : 'All writing'}</a>
+        <dl class="facts">
+          <div>
+            <dt class="label">Published</dt>
+            <dd><time datetime={isoDate(post.data.date)}>{shortDate(post.data.date)}</time></dd>
+          </div>
+          <div>
+            <dt class="label">{link ? 'Source' : 'Reading time'}</dt>
+            <dd>{measureOf(post)}</dd>
+          </div>
+        </dl>
+      </div>
+      <header class="col">
+        {link ? (
+          <h1 class="display"><a href={post.data.sourceUrl}>{post.data.title}<span class="out"><Arrow /></span></a></h1>
+        ) : (
+          <h1 class="display">{post.data.title}</h1>
+        )}
+        <p class="standfirst">{shortDekOf(post.data)}</p>
+      </header>
+    </div>
+
+    <div class="split">
+      <div class="rail rail--aside">
+        {contents.length > 0 && (
+          <nav class="toc" aria-label="In this essay">
+            <p class="label">In this essay</p>
+            <ol>
+              {contents.map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}
+            </ol>
+          </nav>
+        )}
+      </div>
+      <div class="col">
+        <div class="prose">
+          <Content />
+          {link ? (
+            <p><a class="more" href={post.data.sourceUrl}>{measureOf(post)}<Arrow /></a></p>
+          ) : (
+            <div class="endmark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="4.93" y1="4.93" x2="19.07" y2="19.07" /><line x1="4.93" y1="19.07" x2="19.07" y2="4.93" /></svg>
+              <svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22" /><line x1="2" y1="12" x2="22" y2="12" /><line x1="4.93" y1="4.93" x2="19.07" y2="19.07" /><line x1="4.93" y1="19.07" x2="19.07" y2="4.93" /></svg>
+            </div>
+          )}
+        </div>
+
+        <div class="after">
+          {neighbours.length > 0 && (
+            <nav class="neighbours" aria-label="More writing">
+              {neighbours.map(({ label, entry, older: isOlder }) => (
+                <a class:list={['neighbour', isOlder && 'neighbour--older']} href={`/writing/${entry!.id}`}>
+                  <span class="label">{label}</span>
+                  <span class="neighbour__title">{entry!.data.title}</span>
+                  <span class="fact neighbour__date">{shortDate(entry!.data.date)} &middot; {measureOf(entry!)}</span>
+                </a>
+              ))}
+            </nav>
+          )}
+          <a class="back" href="/">Back to the notebook &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</Notebook>
+
+{contents.length > 0 && (
+  <script>
+    /* Marks the section being read in the contents list. */
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+    const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    const mark = () => {
+      const line = Math.max(140, window.innerHeight * 0.34);
+      let current = -1;
+      heads.forEach((head, i) => { if (head && head.getBoundingClientRect().top <= line) current = i; });
+      links.forEach((a, i) => a.classList.toggle('is-here', i === current));
+    };
+    window.addEventListener('scroll', mark, { passive: true });
+    window.addEventListener('resize', mark);
+    mark();
+  </script>
+)}

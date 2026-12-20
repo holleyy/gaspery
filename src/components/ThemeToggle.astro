@@ -49,12 +49,12 @@
     const current = readPreference(stored);
     const checked = group.querySelector<HTMLInputElement>(`input[value="${current}"]`);
     if (checked) checked.checked = true;
-    // Some mounts (writing/[...id], apps/[id], 404) render the fieldset
-    // with no wrapping .theme-group, so unhiding the fieldset is enough
-    // there. Where the Rail wraps it, the wrapper carries its own `hidden`
-    // too (see src/components/Rail.astro) so a no-JS reader never sees an
-    // empty, ruled "Appearance" section — both must be unhidden, since each
-    // element's `hidden` attribute is independent of the other's.
+    // The study pages, the one place this is mounted now, render the
+    // fieldset with no wrapper, so unhiding the fieldset is enough. A mount
+    // that wraps it in a .theme-group gives the wrapper its own `hidden`,
+    // so a no-JS reader never sees an empty, ruled "Appearance" section;
+    // both must then be unhidden, since each element's `hidden` attribute
+    // is independent of the other's.
     group.hidden = false;
     group.closest<HTMLElement>('.theme-group')?.removeAttribute('hidden');
 

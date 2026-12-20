@@ -1,0 +1,30 @@
+---
+/* The notebook's header: the wordmark, four places to go, the feed, and the
+   paper switch. One voice beside the logo: every link is in the serif. */
+import Wordmark from './Wordmark.astro';
+import PaperSwitch from './PaperSwitch.astro';
+
+interface Props {
+  current?: string;
+}
+const { current = '' } = Astro.props;
+
+const nav = [
+  { label: 'Writing', href: '/writing' },
+  { label: 'Studio', href: '/studio' },
+  { label: 'About', href: '/about' },
+  { label: 'Now', href: '/now' },
+];
+---
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Gaspery home"><Wordmark /></a>
+    <nav class="site-nav" aria-label="Primary">
+      {nav.map((item) => (
+        <a class="nav-link" href={item.href} aria-current={item.label === current ? 'page' : undefined}>{item.label}</a>
+      ))}
+      <a class="nav-link nav-link--rss" href="/rss.xml">RSS</a>
+      <PaperSwitch />
+    </nav>
+  </div>
+</header>

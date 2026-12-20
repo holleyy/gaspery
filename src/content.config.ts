@@ -34,6 +34,12 @@ const writing = defineCollection({
          as any other plate. */
       eyebrow: z.string().optional(),
       app: z.string().optional(),
+      /* The notebook's two editorial fields, both optional here and in
+         keystatic.config.ts for the reason above. `shortDek` is the one
+         line a list shows, and an essay's standfirst; without it the dek
+         stands in. `featured` marks the essay the home page leads with. */
+      shortDek: z.string().optional(),
+      featured: z.boolean().optional(),
     }),
 });
 

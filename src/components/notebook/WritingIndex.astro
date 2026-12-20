@@ -1,0 +1,46 @@
+---
+/* The writing archive: /writing, /essays and /links are the same list with
+   a different filter, each a real page, so the filters are plain links. */
+import { getCollection } from 'astro:content';
+import Notebook from '../../layouts/Notebook.astro';
+import PostRows from './PostRows.astro';
+import { isLink, newestEssayId } from '../../lib/links';
+import { count, toRow } from '../../lib/notebook';
+
+interface Props {
+  filter: 'all' | 'essays' | 'links';
+}
+const { filter } = Astro.props;
+
+const posts = (await getCollection('writing'))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const newestId = newestEssayId(posts);
+const essays = posts.filter((post) => !isLink(post.data));
+const links = posts.filter((post) => isLink(post.data));
+
+const views = {
+  all: { label: 'All', href: '/writing', posts, title: 'Writing', description: 'Every note from the notebook, newest first.' },
+  essays: { label: 'Essays', href: '/essays', posts: essays, title: 'Essays', description: 'The long-form writing, newest first.' },
+  links: { label: 'Links', href: '/links', posts: links, title: 'Links', description: 'Things worth pointing at, newest first.' },
+};
+const view = views[filter];
+---
+<Notebook title={`${view.title} · Gaspery`} description={view.description} current="Writing">
+  <section class="split" aria-labelledby="writing-title">
+    <div class="rail">
+      <div class="rail__stick">
+        <h1 id="writing-title">Writing</h1>
+        <p class="fact rail__note">{count(view.posts.length, 'piece')}, latest first.</p>
+        <ul class="rail__links" aria-label="Filter writing">
+          {Object.entries(views).map(([key, v]) => (
+            <li><a href={v.href} aria-current={key === filter ? 'page' : undefined}>{v.label} <span>{v.posts.length}</span></a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="col">
+      <PostRows rows={view.posts.map((post) => toRow(post, newestId))} />
+    </div>
+  </section>
+</Notebook>

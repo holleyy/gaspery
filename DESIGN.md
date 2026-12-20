@@ -197,6 +197,13 @@ is the concrete companion to [`PRODUCT.md`](PRODUCT.md) (why it looks this way)
 and [`README.md`](README.md) (how the theme runs) — the lookup table for building
 anything new without drifting from what's already shipped.
 
+**Where it applies.** This system now dresses the product sites (GRØD, Skål,
+Afterframe, Cats by Post), `/studio` and the identity studies. The notebook's
+own pages (home, the writing lists, essays, link posts, About, Now, Company,
+the app pages, the 404) are set in the dark notebook design, which has its own
+layout and stylesheet and is described in [section 7](#7-the-notebook). The two
+share no tokens, so a change to one cannot move the other.
+
 The design is locked. `src/styles/global.css` is the actual source of truth; if
 anything here ever disagrees with it, the code wins and this doc is stale — fix
 the doc, not the other way around. The machine-readable tokens above mirror the
@@ -764,3 +771,73 @@ generic layout. Reuse them deliberately; don't invent competing ones.
 - **Don't** add salesy-funnel patterns — pop-ups, urgency, subscribe-walls, growth hacks.
 - **Don't** flatten this into a sterile minimalist portfolio grid with no point of view, and don't go loud or maximalist. Nothing that trades craft or restraint for reach.
 - **Don't** use a colored `border-left`/`border-right` stripe as an accent, or gradient text (`background-clip: text`) — neither belongs in this system or any.
+
+## 7. The notebook
+
+The notebook's own pages are a second system: dark paper, with bone as its
+light twin. `src/layouts/Notebook.astro` and `src/styles/notebook.css` are the
+source of truth, and `tests/notebook.test.ts` pins the rules below. Nothing in
+it reads a token from `global.css`.
+
+**Paper and ink.**
+
+| Token | Dark (default) | Bone (`data-theme="light"`) | Job |
+|---|---|---|---|
+| `--paper` | `#191712` | `#F6F1E6` | The page |
+| `--plate` | `#29261F` | `#E9E3D5` | The ground a screenshot sits on |
+| `--ink` | `#EDE8DC` | `#232019` | Anything read |
+| `--ink-2` | `#BDB8AD` | `#57523F` | Deks, facts |
+| `--ink-3` | `#9A958A` | `#6C6759` | Labels |
+| `--magenta` | `#FF5896` | `#D51D6D` | Drawn things: the logo's full stop, link underlines, "you are here" |
+| `--magenta-text` | `#F06AA6` | `#B82E70` | Words in pink, which must hold 4.5:1 |
+| `--teal` | `#63CCAF` | `#16755F` | Outbound marks, quoted sources, the out-of-register ghost |
+
+A page is served dark. Only a stored choice of `light` turns it to bone
+(`src/lib/paper.ts`); the switch is one square in the header showing the paper
+you would switch to. It shares the `theme` storage key with the study pages.
+
+**Type.** Two faces. Newsreader carries anything read or clicked; IBM Plex Mono
+carries facts and capital labels, and nothing else. Every size is one of these,
+and the stylesheet may not set a size any other way:
+
+| Token | Size | Used for |
+|---|---|---|
+| `--t-small` | 17px | Deks in lists, utility links |
+| `--t-body` | 20px (19px on phones) | Reading text, navigation |
+| `--t-lead` | 21 to 25px | Standfirsts, titles in lists, app names |
+| `--t-head` | 27 to 34px | Headings inside an essay, the letter line |
+| `--t-title` | 30 to 46px | Section names, the lead essay |
+| `--t-display` | 42 to 88px | One per page |
+| `--m-label` | 12px | Mono capitals |
+| `--m-fact` | 13px | Mono facts: dates, reading times, sources |
+
+A button's words are a label, so buttons stay in mono capitals.
+
+**Layout.** Every section is the same split on one hairline: a rail of 24% and
+a column of 76% (28/72 below 1024px, one column below 768px). The rail names the
+section and keeps its facts, and sticks while its column scrolls. A page head
+(`.head`) is sized to its words, not the viewport.
+
+**One out-of-register moment per page.** The Riso signature survives as a
+single teal ghost, 0.045em down and right: behind the tagline's full stop on
+the home page and the 404, and behind the end mark of an essay. Nothing else
+is misregistered.
+
+**The logo.** The wordmark (`Wordmark.astro`) sits in the header on every page,
+its letters in `--ink` and its full stop in `--magenta`. Nomi, the dog, appears
+once, on the home masthead's hairline (`Nomi.astro`). The page prints him
+standing; a script makes him run in once per visit, run round again on a click
+and wag on a hover, and he stays still under reduced motion. His movement is
+the logo's own points bent at a hip and a knee (`src/lib/nomi/rig.js`), and the
+first frame of his run is the logo's pose exactly.
+
+**Lists.** An essay row is one link. A link post is not: its title goes to the
+source and a teal star is the permalink, as in the feed. A dek longer than
+three lines is cut in a list and shown whole on its page.
+
+**Screenshots and photographs.** Printed straight on a plate: no frame drawn
+round them, no duotone.
+
+**What is edited in Keystatic.** The tagline, the line about me and the byline
+(Homepage); which essay leads the home page ("Start here" on a post) and the
+one-line "Short dek" for lists and standfirsts; everything else as before.

@@ -1,0 +1,30 @@
+---
+/* Nomi, the dog from the logo, on the home masthead's hairline. Printed
+   standing at build time, so he is there without JavaScript and for anyone
+   who has asked for reduced motion; the script only makes him arrive.
+   Decorative: the wordmark in the header already names the site. */
+import { Nomi } from '../../lib/nomi/rig.js';
+
+const stand = Nomi.pose(Nomi.STAND);
+---
+<div class="nomi-stage" aria-hidden="true">
+  <div class="nomi-actor">
+    <svg viewBox="380 196 800 458.8" focusable="false">
+      <g data-n="root" transform={`translate(0 ${stand.y.toFixed(2)}) rotate(${stand.pitch.toFixed(2)} 780 380)`}>
+        <g class="mark-ink">
+          <path data-n="sil" d={stand.sil} />
+          <path data-n="str" d={stand.str} />
+          <ellipse cx="802.5" cy="403" rx="39.5" ry="23.5" transform="rotate(-32 802.5 403)" />
+          <ellipse cx="862" cy="356" rx="21" ry="14.5" transform="rotate(-30 862 356)" />
+        </g>
+        <circle class="mark-stop" data-n="mouth" cx={stand.ball[0].toFixed(1)} cy={stand.ball[1].toFixed(1)} r="38" />
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+  import { arrive } from '../../lib/nomi/arrive.js';
+
+  document.querySelectorAll<HTMLElement>('.nomi-stage').forEach((stage) => arrive(stage));
+</script>

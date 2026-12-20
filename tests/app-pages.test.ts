@@ -46,12 +46,15 @@ test('imageSize reads the dimensions the site states on <img>', () => {
   assert.equal(imageSize('/shots/nope/missing.webp'), undefined);
 });
 
-test('the quiet body prints a real shot flat and keeps the placeholder otherwise', () => {
-  const quiet = read('src/components/QuietAppBody.astro');
-  assert.match(quiet, /class="app-shot"/);
-  assert.match(quiet, /Screenshot coming soon/);
-  assert.doesNotMatch(quiet, /riso-duotone/);
-  // A quiet page carrying a shot takes the wide stage, like an editorial one.
+test('an app page prints a real shot flat and keeps the placeholder otherwise', () => {
+  // Both bodies live in the route now: editorial spreads and the quiet lede.
   const route = read('src/pages/apps/[id].astro');
-  assert.match(route, /page\.data\.template === 'editorial' \|\| page\.data\.shot\) && 'app-page--wide'/);
+  assert.match(route, /class="shot"/);
+  assert.match(route, /Screenshot coming soon/);
+  assert.doesNotMatch(route, /riso-duotone/);
+  // Dimensions come from the file, never hand-typed, for both bodies.
+  assert.match(route, /\{\.\.\.sized\(spread\.image\)\}/);
+  assert.match(route, /\{\.\.\.sized\(shot\)\}/);
+  // An orphaned page still stops the build with both file names.
+  assert.match(route, /has no matching apps\/\$\{page\.id\}\.yaml/);
 });
