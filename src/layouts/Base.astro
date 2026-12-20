@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import FONT_FACES from '../lib/fonts.json';
+import BRAND from '../lib/brand.json';
 
 interface Props {
   title: string;
@@ -46,11 +47,12 @@ const fontFaces = (fonts ?? families).map((family) => {
 /* The whole audience arrives by link, so the preview card is the first
    surface most visitors ever see of this site. Canonical + OG/Twitter meta
    resolve against `site` in astro.config; the card itself is a static
-   picture at /og/card.png, printed by scripts/brand-assets.mjs: the logo on
-   dark paper, same two inks, slightly out of register. */
+   picture printed by scripts/brand-assets.mjs: the logo on dark paper. The
+   script names the file after its contents and writes that name, and the
+   picture's description, into src/lib/brand.json. */
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(card?.src ?? '/og/card.png', Astro.site);
-const ogAlt = card?.alt ?? 'Gaspery. A working notebook, printed in two inks, slightly out of register.';
+const ogImage = new URL(card?.src ?? BRAND.card, Astro.site);
+const ogAlt = card?.alt ?? BRAND.cardAlt;
 ---
 <!doctype html>
 <html lang="en" data-theme={theme}>

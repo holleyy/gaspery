@@ -383,7 +383,7 @@ test('every GRØD page unfurls with GRØD\'s own share card', () => {
     assert.match(read(file), /card=\{GROD_CARD\}/, file);
   }
   const base = read('src/layouts/Base.astro');
-  assert.match(base, /new URL\(card\?\.src \?\? '\/og\/card\.png', Astro\.site\)/);
+  assert.match(base, /new URL\(card\?\.src \?\? BRAND\.card, Astro\.site\)/);
   assert.match(base, /<meta property="og:image:alt" content=\{ogAlt\} \/>/);
 });
 
