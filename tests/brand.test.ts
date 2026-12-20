@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { imageSize } from '../src/lib/imageSize.ts';
 import { cardLabelOf, cardOf } from '../src/lib/notebook.ts';
 import { CARD, balance, essayCard, fitTitle } from '../src/lib/essayCard.ts';
 
 const read = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const bytes = (rel: string) => readFileSync(new URL(`../${rel}`, import.meta.url));
+const brand = JSON.parse(read('src/lib/brand.json')) as { card: string; cardAlt: string };
 
 test('the tab icon is the wordmark\'s own G and the pack\'s pink full stop', () => {
   const icon = read('public/favicon.svg');
@@ -26,13 +28,34 @@ test('both layouts name the same icon and the same share card', () => {
   for (const layout of ['src/layouts/Base.astro', 'src/layouts/Notebook.astro']) {
     const src = read(layout);
     assert.match(src, /<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg" \/>/, layout);
-    assert.match(src, /card\?\.src \?\? '\/og\/card\.png'/, layout);
+    assert.match(src, /import BRAND from '\.\.\/lib\/brand\.json';/, layout);
+    assert.match(src, /card\?\.src \?\? BRAND\.card,/, layout);
+    assert.match(src, /card\?\.alt \?\? BRAND\.cardAlt;/, layout);
   }
 });
 
+test('the share card is named after its contents, so a redrawn card is a new address', () => {
+  // Apps keep a card for as long as its address stays the same. Swapping the
+  // picture under the old name left the old card unfurling; this fails if the
+  // file changes and its name does not.
+  const hash = createHash('sha256').update(bytes('public' + brand.card)).digest('hex').slice(0, 8);
+  assert.equal(brand.card, `/og/card.${hash}.png`, 'run: node scripts/brand-assets.mjs');
+  // One card, not a drawer of old ones.
+  assert.deepEqual(readdirSync(new URL('../public/og', import.meta.url)).filter((f) => /^card\.[0-9a-f]{8}\.png$/.test(f)), [brand.card.slice(4)]);
+  // Pages an app saved before the rename still find the picture at the first address.
+  assert.ok(bytes('public/og/card.png').equals(bytes('public' + brand.card)));
+});
+
+test('the share card is described as the picture it is', () => {
+  assert.match(brand.cardAlt, /wordmark/);
+  assert.match(brand.cardAlt, /dalmatian/);
+  assert.doesNotMatch(brand.cardAlt, /two inks|out of register/);
+  assert.doesNotMatch(brand.cardAlt, /\u2014/);
+});
+
 test('the share card is 1200 by 630 and light enough to unfurl', () => {
-  assert.deepEqual(imageSize('/og/card.png'), { width: 1200, height: 630 });
-  assert.ok(bytes('public/og/card.png').length < 300 * 1024);
+  assert.deepEqual(imageSize(brand.card), { width: 1200, height: 630 });
+  assert.ok(bytes('public' + brand.card).length < 300 * 1024);
 });
 
 test('browsers that skip the svg icon and phones find theirs at the root', () => {

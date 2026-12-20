@@ -9,6 +9,7 @@
    scripts/verify-parity.sh, so this port does not reach into it. */
 import '../styles/notebook.css';
 import FONT_FACES from '../lib/fonts.json';
+import BRAND from '../lib/brand.json';
 import SiteHeader from '../components/notebook/SiteHeader.astro';
 import SiteFooter from '../components/notebook/SiteFooter.astro';
 
@@ -38,8 +39,8 @@ const fontFaces = families.map((family) => {
 }).join('');
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(card?.src ?? '/og/card.png', Astro.site);
-const ogAlt = card?.alt ?? 'Gaspery. A working notebook, printed in two inks, slightly out of register.';
+const ogImage = new URL(card?.src ?? BRAND.card, Astro.site);
+const ogAlt = card?.alt ?? BRAND.cardAlt;
 ---
 <!doctype html>
 <html lang="en" data-theme="dark">

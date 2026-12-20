@@ -1,8 +1,15 @@
 // Prints the pictures that stand for the whole site outside its own pages:
 //
-//   public/og/card.png            the share card a link to the site unfurls with, 1200 x 630
+//   public/og/card.<hash>.png     the share card a link to the site unfurls with, 1200 x 630
+//   public/og/card.png            the same picture at the card's first address
+//   src/lib/brand.json            the card's address and its description, for the layouts
 //   public/favicon.ico            the tab icon for browsers that skip favicon.svg
 //   public/apple-touch-icon.png   the Home Screen icon, 180 x 180
+//
+// The card's name carries a hash of its contents, as the typefaces' names do.
+// Apps keep their own copy of a card for as long as they like, some of them
+// by its address, so a redrawn card under the old name goes on unfurling as
+// the old picture. A new name is a picture no app has seen.
 //
 // All three are drawn from the logo pack (src/assets/logo) in the notebook's
 // dark paper and two inks, by sharp alone, so this runs anywhere. A post's own
@@ -11,7 +18,8 @@
 // Run from the repo root:
 //
 //   node scripts/brand-assets.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -66,6 +74,15 @@ ${lockup}
 <circle cx="867.5" cy="254.5" r="13.5" fill="${PINK}"/>
 </svg>`;
 // Drawn at twice size and reduced, so the curves are as smooth as a browser's.
-const info = await sharp(Buffer.from(card), { density: 144 }).resize({ width: W, height: H, kernel: 'lanczos3' })
-  .png({ compressionLevel: 9 }).toFile(pub('og/card.png'));
-console.log('wrote og/card.png', info.width, info.height, Math.round(info.size / 1024) + ' KB');
+const { data, info } = await sharp(Buffer.from(card), { density: 144 }).resize({ width: W, height: H, kernel: 'lanczos3' })
+  .png({ compressionLevel: 9 }).toBuffer({ resolveWithObject: true });
+const name = `card.${createHash('sha256').update(data).digest('hex').slice(0, 8)}.png`;
+for (const old of readdirSync(pub('og'))) if (/^card\.[0-9a-f]{8}\.png$/.test(old)) rmSync(pub('og/' + old));
+writeFileSync(pub('og/' + name), data);
+// Pages an app saved before the rename still ask for the first address.
+writeFileSync(pub('og/card.png'), data);
+// What the picture shows, for a reader who cannot see it. It is written here
+// so that whoever redraws the card rewrites its description in the same place.
+const cardAlt = 'The Gaspery wordmark on dark paper. Above it a dalmatian runs after a pink ball.';
+writeFileSync(join(ROOT, 'src/lib/brand.json'), JSON.stringify({ card: '/og/' + name, cardAlt }, null, 2) + '\n');
+console.log('wrote og/' + name, info.width, info.height, Math.round(info.size / 1024) + ' KB');

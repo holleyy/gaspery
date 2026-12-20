@@ -142,8 +142,11 @@ theme:
   `src/components/notebook/Wordmark.astro`.
 - **Tab icon and share cards:** `public/favicon.svg` is drawn by hand from the
   wordmark's G. `node scripts/brand-assets.mjs` prints the site's share card
-  (`public/og/card.png`), `favicon.ico` and `apple-touch-icon.png` from the
-  logo files in `src/assets/logo`. Each post's own card is drawn by the build
+  (`public/og/card.<hash>.png`), `favicon.ico` and `apple-touch-icon.png` from
+  the logo files in `src/assets/logo`. The card's name carries a hash of its
+  contents, because apps keep an old card for as long as its address stays the
+  same; the script writes the name and the card's description into
+  `src/lib/brand.json`, which both layouts read. Each post's own card is drawn by the build
   (`src/lib/essayCard.ts`, served at `/og/writing/<slug>.png`), so there is
   nothing to run when you publish.
 - **Elsewhere links:** Email/GitHub/Bluesky/Mastodon/Letterboxd/RSS live in
