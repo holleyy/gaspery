@@ -8,7 +8,7 @@ import { getCollection, render } from 'astro:content';
 import Notebook from '../../layouts/Notebook.astro';
 import FeatureArticle from '../../components/FeatureArticle.astro';
 import { isFeature } from '../../lib/links';
-import { neighboursOf } from '../../lib/notebook';
+import { cardOf, neighboursOf } from '../../lib/notebook';
 
 export async function getStaticPaths() {
   /* Drafts stay reachable under `astro dev` so a post can be previewed at its
@@ -25,7 +25,7 @@ export async function getStaticPaths() {
 const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
 ---
-<Notebook title={`${post.data.title} · Gaspery`} description={post.data.dek} current="Writing" bleed>
+<Notebook title={`${post.data.title} · Gaspery`} description={post.data.dek} current="Writing" card={cardOf(post)} bleed>
   <FeatureArticle post={post} newer={newer} older={older}>
     <Content />
   </FeatureArticle>

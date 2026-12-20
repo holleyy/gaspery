@@ -11,7 +11,7 @@ import { getCollection, render } from 'astro:content';
 import Notebook from '../../layouts/Notebook.astro';
 import Arrow from '../../components/notebook/Arrow.astro';
 import { isFeature, isLink } from '../../lib/links';
-import { isoDate, measureOf, neighboursOf, shortDate, shortDekOf } from '../../lib/notebook';
+import { cardOf, isoDate, measureOf, neighboursOf, shortDate, shortDekOf } from '../../lib/notebook';
 
 export async function getStaticPaths() {
   /* Drafts stay reachable under `astro dev` so a post can be previewed at its
@@ -36,7 +36,7 @@ const neighbours = [
   { label: 'Older', entry: older, older: true },
 ].filter((n) => n.entry);
 ---
-<Notebook title={`${post.data.title} · Gaspery`} description={post.data.dek} current="Writing">
+<Notebook title={`${post.data.title} · Gaspery`} description={post.data.dek} current="Writing" card={cardOf(post)}>
   <article>
     <div class="split head">
       <div class="rail">

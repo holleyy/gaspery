@@ -31,6 +31,23 @@ export function measureOf(entry: NotebookEntry): string | undefined {
   return isLink(entry.data) ? sourceDomain(entry.data.sourceUrl) : readingTimeOf(entry);
 }
 
+/** The line of facts on a post's share card: what kind of piece it is, then
+    its measure. A study uses its own eyebrow, as its page does. */
+export function cardLabelOf(entry: NotebookEntry & { data: { template?: string; eyebrow?: string } }): string {
+  const kind = isLink(entry.data) ? 'Link' : isFeature(entry.data) ? (entry.data.eyebrow?.trim() || 'Study') : 'Essay';
+  const measure = measureOf(entry);
+  return measure ? `${kind} \u00b7 ${measure}` : kind;
+}
+
+/** Where a post's share card lives and how it reads aloud. The picture is
+    drawn at build time by src/pages/og/writing/[id].png.ts. */
+export function cardOf(entry: { id: string; data: { title: string } }): { src: string; alt: string } {
+  return {
+    src: `/og/writing/${entry.id}.png`,
+    alt: `The title \u201c${entry.data.title}\u201d on dark paper, under the Gaspery wordmark.`,
+  };
+}
+
 /** The essay the home page leads with. The newest one marked "Start here" in
     Keystatic; with none marked, the newest essay, so the block is never
     empty. Link posts never lead: their headline points somewhere else. */

@@ -44,6 +44,7 @@ src/
     links.ts          # the only module that knows what makes a `writing` entry a link post
     notebook.ts       # list rows, the lead essay, newer and older, dates
     paper.ts          # which paper a notebook page is on (dark or bone)
+    essayCard.ts      # draws a post's share card at build time, from the typeface files
     nomi/             # the logo's dog: the rig and her arrival on the home page
     bskyPulse.ts      # latest-post fetch for the Bluesky pulse (not placed in the notebook yet)
     appStatus.ts      # app status-pill helpers
@@ -139,10 +140,12 @@ theme:
 - **Tagline, introduction, byline:** the Homepage entry at `/keystatic`
   (`src/data/home/index.json`). The wordmark is
   `src/components/notebook/Wordmark.astro`.
-- **Tab icon and share card:** `public/favicon.svg` is drawn by hand from the
-  wordmark's G. `node scripts/brand-assets.mjs` prints the share card
+- **Tab icon and share cards:** `public/favicon.svg` is drawn by hand from the
+  wordmark's G. `node scripts/brand-assets.mjs` prints the site's share card
   (`public/og/card.png`), `favicon.ico` and `apple-touch-icon.png` from the
-  logo files in `src/assets/logo`.
+  logo files in `src/assets/logo`. Each post's own card is drawn by the build
+  (`src/lib/essayCard.ts`, served at `/og/writing/<slug>.png`), so there is
+  nothing to run when you publish.
 - **Elsewhere links:** Email/GitHub/Bluesky/Mastodon/Letterboxd/RSS live in
   `src/data/sidebar/index.json`, also editable at `/keystatic` → Sidebar.
 - **The letter:** the last section of `src/pages/index.astro` is an honest
