@@ -46,7 +46,8 @@ const fontFaces = (fonts ?? families).map((family) => {
 /* The whole audience arrives by link, so the preview card is the first
    surface most visitors ever see of this site. Canonical + OG/Twitter meta
    resolve against `site` in astro.config; the card itself is a static
-   riso print at /og/card.png — same two inks, slightly out of register. */
+   picture at /og/card.png, printed by scripts/brand-assets.mjs: the logo on
+   dark paper, same two inks, slightly out of register. */
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(card?.src ?? '/og/card.png', Astro.site);
 const ogAlt = card?.alt ?? 'Gaspery. A working notebook, printed in two inks, slightly out of register.';

@@ -139,6 +139,10 @@ theme:
 - **Tagline, introduction, byline:** the Homepage entry at `/keystatic`
   (`src/data/home/index.json`). The wordmark is
   `src/components/notebook/Wordmark.astro`.
+- **Tab icon and share card:** `public/favicon.svg` is drawn by hand from the
+  wordmark's G. `node scripts/brand-assets.mjs` prints the share card
+  (`public/og/card.png`), `favicon.ico` and `apple-touch-icon.png` from the
+  logo files in `src/assets/logo`.
 - **Elsewhere links:** Email/GitHub/Bluesky/Mastodon/Letterboxd/RSS live in
   `src/data/sidebar/index.json`, also editable at `/keystatic` → Sidebar.
 - **The letter:** the last section of `src/pages/index.astro` is an honest
