@@ -315,7 +315,7 @@ test('the Privacy page says the promise exactly and none of the lines it must ne
     assert.doesNotMatch(page, banned, String(banned));
   }
   // every receipt has an address, and the page points at the policy and the questions
-  for (const id of ['ledger', 'network', 'icloud-sync', 'servers', 'account', 'downloads', 'telemetry', 'diagnostics', 'failure', 'permissions', 'deletion', 'macos', 'calendars', 'join', 'export', 'mcp']) {
+  for (const id of ['ledger', 'network', 'icloud-sync', 'siri', 'servers', 'account', 'downloads', 'telemetry', 'diagnostics', 'failure', 'permissions', 'deletion', 'macos', 'calendars', 'join', 'export', 'mcp']) {
     assert.match(page, new RegExp(` id="${id}"`), id);
   }
   assert.match(page, /href=\{GROD_POLICY_PATH\}/);
@@ -328,7 +328,7 @@ test('the ledger never says a meeting app carries nothing: only that GRØD passe
   // every field may hold an escaped quote (Apple\'s) and an address may hold a hyphen (#notes-engine)
   const rows = [...page.matchAll(/\{ who: '((?:[^'\\]|\\.)+)', href: '#([a-z-]+)', what: '((?:[^'\\]|\\.)+)', meetings: '((?:[^'\\]|\\.)+)' \}/g)];
   assert.equal(rows.length, (page.match(/^  \{ who: /gm) ?? []).length, 'a ledger row the pattern cannot read');
-  assert.equal(rows.length, 9);
+  assert.equal(rows.length, 10);
   // iCloud sync is a sender of its own, and the row says the recordings stay
   assert.match(rows.find((r) => r[1] === 'GRØD, to your own iCloud')?.[4] ?? '', /never the recordings/);
   const app = rows.find((r) => /meeting app/.test(r[1]));
