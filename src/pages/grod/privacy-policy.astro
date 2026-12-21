@@ -22,12 +22,12 @@ import '../../styles/grod-policy.css';
    The company's number and registered office are also printed by
    src/components/Imprint.astro; a test holds the two to the same values. */
 
-const UPDATED = '15 December 2026';
+const UPDATED = '21 December 2026';
 const HISTORY = 'https://github.com/holleyy/gaspery/commits/main/src/pages/grod/privacy-policy.astro';
 ---
 <Base
   title="Privacy Policy · GRØD"
-  description="GRØD's privacy policy, in plain English. Your meeting content never leaves this Mac unless you choose Apple's Private Cloud Compute to write your notes or turn on iCloud sync; what little reaches Gaspery Limited, and how, is set out here."
+  description="GRØD's privacy policy, in plain English. Your meeting content never leaves this Mac unless you choose Apple's Private Cloud Compute to write your notes, turn on iCloud sync or show your meetings in Siri and Spotlight; what little reaches Gaspery Limited, and how, is set out here."
   theme="light"
   card={GROD_CARD}
   fonts={[
@@ -55,9 +55,10 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <h2 class="g-h2" id="h-plain">Plain English</h2>
       <p>Your meetings hold some of the most private things you will ever say: client calls, one-to-ones, things said in confidence. Many meeting tools upload them to someone else's servers. GRØD was built so it never has to.</p>
       <p class="g-promise">Your meeting content never leaves this Mac.</p>
-      <p class="g-unless gp-unless">Unless you choose Apple's Private Cloud Compute to write your notes or turn on iCloud sync.</p>
+      <p class="g-unless gp-unless">Unless you choose Apple's Private Cloud Compute to write your notes, turn on iCloud sync or show your meetings in Siri and Spotlight.</p>
       <p>GRØD records, transcribes and summarises on your Mac. There is no GRØD account, no GRØD server, and no analytics or tracking of its own.</p>
       <p>GRØD goes online for three things, and all of them are your choice. It downloads an optional model when you ask it to. Those come from Hugging Face, which sees your IP address like any website would, and nothing from your meetings is sent. If you choose Apple's Private Cloud Compute to write your notes, each meeting's transcript goes to Apple's servers to write its notes, and nothing else from your meetings does. And if you turn on iCloud sync, your meetings, the people and voices in them, and your name and email addresses go to your own iCloud, encrypted, so your other Macs can hold them. Recordings never leave the Mac that made them. I never receive any of it.</p>
+      <p>There is one more way something from your meetings can leave your Mac, and GRØD doesn't go online for it. If you turn on "Show in Siri and Spotlight", GRØD lists your meetings' titles, people, projects, decisions and actions in your Mac's Spotlight, and from macOS 27.3 Siri can send those to Apple's Private Cloud Compute. Never your notes, the transcript or audio. I never receive any of it.</p>
       <p>If you turn on Allow MCP apps and connect an app such as Claude or Codex, that app can read your meetings, and what it reads goes wherever that app sends it. For Claude, that's Anthropic; for Codex, OpenAI. It's off unless you turn it on.</p>
       <p>Information about you reaches me in only three ways, and all of them are your choice:</p>
       <ul>
@@ -107,10 +108,16 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           (SyncDeletions.archiveDays). If any of these change, change this
           section in the same change. */}
       <h3 id="icloud-sync">iCloud sync, if you turn it on</h3>
-      <p>GRØD keeps your library on this Mac unless you choose otherwise. If you turn on "Sync with iCloud" in GRØD's Settings ▸ General, on each Mac, GRØD sends your library to your own iCloud, through Apple's CloudKit, so your other Macs signed in to the same iCloud account can hold it: your meetings with their notes, transcripts, summaries, captures and the questions you asked about them, and the calendar event each is linked to; people, voices, tags and projects; your meeting dictionary; and your name and email addresses. Recordings never leave the Mac that made them, and each Mac keeps its own settings.</p>
+      <p>GRØD keeps your library on this Mac unless you choose otherwise. If you turn on "Sync with iCloud" in GRØD's Settings ▸ General, on each Mac, GRØD sends your library to your own iCloud, through Apple's CloudKit, so your other Macs signed in to the same iCloud account can hold it: your meetings with their notes, transcripts, summaries, captures and the questions you asked about them, and the calendar event each is linked to; people, voices, tags and projects; what you change about a company (a new name, a domain you add or remove, whether it is hidden); your meeting dictionary; and your name and email addresses. Recordings never leave the Mac that made them, and each Mac keeps its own settings.</p>
       <p>It is kept in your private iCloud database and counts toward your iCloud storage. Apple stores it under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a> and the iCloud terms. Every word, still, name, voice profile and date is encrypted, and under Apple's standard data protection Apple holds the keys. The fields left plain, such as ids, counts, flags, positions and times within a meeting, hold nothing anyone said, wrote or was called, and iCloud notes when each item was saved. I can't open your database or read what is in it.</p>
       <p>What I can see is Apple's log of sync activity for GRØD: the time, the macOS version, what kind of item was saved or fetched, whether it worked, how long it took and how big it was, each with a random id for the iCloud account, which doesn't tell me who you are. It never shows me what your meetings say, your name, your email address, your IP address, your location or your Mac's name. I use it only to find and fix problems with sync.</p>
       <p>Turning sync off keeps every Mac's meetings. The copy in iCloud stays until you delete it, with "Delete from iCloud…" in GRØD's Settings ▸ General or in your Mac's iCloud storage settings. When you delete a meeting with sync on, each of your other Macs deletes it the next time it syncs, and keeps what it held of it out of sight for 30 days from then, the recording included on the Mac that made it, so it can offer back changes that had not reached iCloud yet. Then that goes too. A Mac with sync off keeps the meeting until sync is turned on there again.</p>
+
+      <h3 id="siri">Siri and Spotlight, if you turn it on</h3>
+      <p>From macOS 27.3, GRØD treats Spotlight as something Siri can read, so it asks first. "Show in Siri and Spotlight", in GRØD's Settings ▸ Connections, is off until you turn it on.</p>
+      <p>Turned on, GRØD lists in your Mac's Spotlight each finished meeting's title, date and project; the names of people and projects; and each decision and action, with its meeting's title and date and who the action is for. Of a summary, only its decisions and actions go in: not its summary paragraph or its open questions and risks, and never your notes, the transcript or audio.</p>
+      <p>Siri can send what GRØD lists there to Apple's Private Cloud Compute. GRØD makes no network call for this, and what Siri sends is Apple's to handle, under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>. I never receive it.</p>
+      <p>Before macOS 27.3 the switch is "Show in Spotlight", and it starts on. If it was on when your Mac updated to macOS 27.3, GRØD turns it off the first time it opens. Until GRØD opens after the update, what it listed stays in Spotlight, where Siri can read it. Turning the switch off takes GRØD's entries out of Spotlight.</p>
 
       <h3 id="your-mac-and-other-apps">What your Mac and other apps do</h3>
       <p>macOS may download Apple speech, language and Apple Intelligence components the first time they are needed, for example when you start your first recording. That is your Mac updating its own software, under <a href="https://www.apple.com/legal/privacy/">Apple's privacy policy</a>. It never includes your meetings, and it can happen even if you never download a model.</p>
@@ -170,7 +177,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       </ul>
 
       <h3 id="other-people">Recording other people</h3>
-      <p>GRØD records the people in your meetings, so it handles their voices and words as well as yours. All of it stays on your Mac, unless you choose Apple's Private Cloud Compute to write your notes, when each meeting's transcript goes to Apple's servers for that, or turn on iCloud sync, when their words and voice profiles go with your meetings to your own iCloud. I never receive it. GRØD doesn't announce itself in a call, so telling people you are recording is up to you, and the law where you are may require it.</p>
+      <p>GRØD records the people in your meetings, so it handles their voices and words as well as yours. All of it stays on your Mac, unless you choose Apple's Private Cloud Compute to write your notes, when each meeting's transcript goes to Apple's servers for that; turn on iCloud sync, when their words and voice profiles go with your meetings to your own iCloud; or show your meetings in Siri and Spotlight, when their names, and the decisions and actions they are named in, can go to Apple's Private Cloud Compute through Siri. I never receive it. GRØD doesn't announce itself in a call, so telling people you are recording is up to you, and the law where you are may require it.</p>
 
       <h3 id="your-rights">Your rights</h3>
       <p>UK data protection law (the UK GDPR and the Data Protection Act 2018) applies to the personal information I hold, which is mostly email.</p>
