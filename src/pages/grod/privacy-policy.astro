@@ -22,7 +22,7 @@ import '../../styles/grod-policy.css';
    The company's number and registered office are also printed by
    src/components/Imprint.astro; a test holds the two to the same values. */
 
-const UPDATED = '21 December 2026';
+const UPDATED = '22 December 2026';
 const HISTORY = 'https://github.com/holleyy/gaspery/commits/main/src/pages/grod/privacy-policy.astro';
 ---
 <Base
@@ -59,7 +59,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <p>GRØD records, transcribes and summarises on your Mac. There is no GRØD account, no GRØD server, and no analytics or tracking of its own.</p>
       <p>GRØD goes online for three things, and all of them are your choice. It downloads an optional model when you ask it to. Those come from Hugging Face, which sees your IP address like any website would, and nothing from your meetings is sent. If you choose Apple's Private Cloud Compute to write your notes, each meeting's transcript goes to Apple's servers to write its notes, and nothing else from your meetings does. And if you turn on iCloud sync, your meetings, the people and voices in them, and your name and email addresses go to your own iCloud, encrypted, so your other Macs can hold them. Recordings never leave the Mac that made them. I never receive any of it.</p>
       <p>There is one more way something from your meetings can leave your Mac, and GRØD doesn't go online for it. If you turn on "Show in Siri and Spotlight", GRØD lists your meetings' titles, people, projects, decisions and actions in your Mac's Spotlight, and from macOS 27.3 Siri can send those to Apple's Private Cloud Compute. Never your notes, the transcript or audio. I never receive any of it.</p>
-      <p>If you turn on Allow MCP apps and connect an app such as Claude or Codex, that app can read your meetings, and what it reads goes wherever that app sends it. For Claude, that's Anthropic; for Codex, OpenAI. It's off unless you turn it on.</p>
+      <p>If you turn on Allow MCP apps and connect an app such as Claude or Codex, that app can read your meetings, and what it reads goes wherever that app sends it. For Claude, that's Anthropic; for Codex, OpenAI. It's off unless you turn it on. A second switch, also off unless you turn it on, lets that app see the week ahead on your calendar.</p>
       <p>Information about you reaches me in only three ways, and all of them are your choice:</p>
       <ul>
         <li><strong>If you email me.</strong> That includes asking to join the beta. I get your message, and a diagnostics bundle if you choose to attach one. You can read the bundle before you send it, and it never contains your meetings.</li>
@@ -79,7 +79,7 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
       <h3 id="on-your-mac">What stays on your Mac</h3>
       <p>Everything you make with GRØD is stored on your Mac, in GRØD's own folder: recordings, transcripts, summaries, notes, the people you name, the voices GRØD has learned to recognise, tags, search indexes and settings. If you turn on iCloud sync, a copy of most of it is also kept in your own iCloud (<a href="#icloud-sync">below</a>), but your recordings, and GRØD's settings other than your name and email addresses, never leave the Mac. Recording, transcription, speaker separation, search, notes and summaries all run on your Mac, using Apple's on-device models or a model you choose to download, unless you choose Apple's Private Cloud Compute to write your notes (<a href="#notes-engine">below</a>).</p>
       <p>I can't see any of it, and I never receive a copy. You can delete meetings and people in GRØD whenever you like. If you back up your Mac, for example with Time Machine, those backups may include GRØD's library. They are yours, not mine.</p>
-      <p>If you connect a calendar, GRØD reads your meetings from your Mac's own calendar and sends calendar data nowhere else, except that with iCloud sync on, the calendar event a meeting is linked to goes with that meeting to your own iCloud. If you use Google, Microsoft 365 or iCloud calendars, macOS keeps those accounts in sync, not GRØD.</p>
+      <p>If you connect a calendar, GRØD reads your meetings from your Mac's own calendar and sends calendar data nowhere else, with two exceptions, both off unless you turn them on. With iCloud sync on, the calendar event a meeting is linked to goes with that meeting to your own iCloud. With Include upcoming meetings on, an app you connect can read the week ahead on your calendar, as <a href="#connected-apps">Apps you connect</a> describes. If you use Google, Microsoft 365 or iCloud calendars, macOS keeps those accounts in sync, not GRØD.</p>
 
       <h3 id="model-downloads">Model downloads</h3>
       <p>When you choose to download a model, for transcription or for summaries, GRØD fetches it from Hugging Face over a secure connection (HTTPS) and checks every file before using it. Hugging Face's servers see the ordinary details of the request, such as your IP address, the time and which file was requested. GRØD sends nothing else. Hugging Face handles those details under its own <a href="https://huggingface.co/privacy">privacy policy</a>. If you never download a model, GRØD never makes that connection.</p>
@@ -134,12 +134,20 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
           allowsSave: false; the connection is stdio, with no listener and
           no network route (README "Local MCP access", HOL-114 audit); the
           session's search index is a temporary file deleted when the
-          session shuts down (MCPMeetingRepository.shutdown). The plugin is
+          session shuts down (MCPMeetingRepository.shutdown). The week ahead
+          (2026-12-22, GRØD repo main at 105d9b0d): the "Include upcoming
+          meetings" toggle (MCPSettings.sharesUpcoming needs both switches);
+          the tool is list_upcoming; a row gives title, start, end, people,
+          guests, an unnamed-guest count and companies, never an address
+          (MCPUpcoming, MCPNoAddressProbeTests); the file is
+          upcoming-meetings.json in GRØD's Application Support folder,
+          written and removed by UpcomingSnapshotWriter. The plugin is
           holleyy/grod-plugin, for Claude and Codex: a launcher that starts GRØD and four
           skills, writing nothing. If any of these change, change this
           section in the same change. */}
       <h3 id="connected-apps">Apps you connect, such as Claude or Codex</h3>
       <p>GRØD can let other apps on this Mac read your meetings, through a standard called MCP. It's off until you turn on Allow MCP apps in GRØD's Settings ▸ Privacy, and you can turn it off there at any time. An app you connect can search, read and export your meetings. It can't change them, and GRØD opens no network connection for it.</p>
+      <p>A second switch, Include upcoming meetings, lets an app you connect list the week ahead on your calendar: each meeting's title, its times, its guests' names and the companies GRØD knows them by. The app never gets a guest's email address, a call link, a location or an event's notes. It's off until you turn it on, and it does nothing while Allow MCP apps is off. While it's on, GRØD keeps that list in a file on this Mac so the app can read it. The file holds guests' email addresses, which GRØD uses to tell who a guest is and never gives to the app. GRØD removes the file when you turn either switch off.</p>
       <p>I publish a GRØD plugin so that Claude, in Claude Code and Cowork, and OpenAI's Codex can do this on your Mac. The plugin stores nothing. Your meetings stay in GRØD, and the search index GRØD builds for the app lasts only while the app is connected.</p>
       <p>What an app reads from GRØD goes wherever that app sends it. With Claude, it becomes part of your conversation, which goes to Anthropic, the company that runs Claude, under Anthropic's terms and your Claude privacy settings. With Codex, it goes to OpenAI, the company that runs Codex, under OpenAI's terms and your OpenAI account's data controls. Other apps follow their own policies. I never receive any of it. Your meetings include other people's words, so ask only about meetings you're happy for that app to have.</p>
 
